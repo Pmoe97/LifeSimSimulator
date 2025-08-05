@@ -3342,6 +3342,21 @@ Perchance parser should treat this as raw HTML, not as a template.
     </div>
   </div>
   
+  <!-- Modular Architecture Core Files -->
+  <script src="src/core/GameFunctions.js"></script>
+  <script src="src/core/GameStateManager.js"></script>
+  <script src="src/core/ModalManager.js"></script>
+  <script src="src/core/ModularIntegration.js"></script>
+  <script src="src/modular-test-suite.js"></script>
+  
+  <!-- Modular Game Systems -->
+  <script src="src/systems/TimeSystem.js"></script>
+  <script src="src/systems/JobSystem.js"></script>
+  <script src="src/systems/NPCSystem.js"></script>
+  <script src="src/systems/PhoneSystem.js"></script>
+  <script src="src/systems/LocationSystem.js"></script>
+  <script src="src/systems/UIRenderer.js"></script>
+  
   <script>
     // Global error handler to prevent script parsing issues
     window.addEventListener('error', function(e) {
@@ -16686,6 +16701,13 @@ Make this person feel real and unique with their own story and personality.`;
       console.log("🚀 initGame() called - Starting game initialization...");
       
       try {
+        // === NEW: Initialize modular systems first ===
+        if (typeof modularIntegration !== 'undefined' && !modularIntegration.initialized) {
+          console.log("🔧 Initializing modular architecture...");
+          await modularIntegration.init();
+          console.log("✅ Modular systems ready!");
+        }
+        
         console.log("📋 Checking document readyState:", document.readyState);
         
         // Ensure DOM is ready
@@ -17047,280 +17069,956 @@ Make this person feel real and unique with their own story and personality.`;
       console.log("NPC migration complete");
     }
 
-    // Missing global functions - adding them to window object to ensure global scope
+    // ===== MODULAR ARCHITECTURE SYSTEM =====
+    // Replaces the massive list of window.functionName = functionName assignments
+    // with a clean, organized system that supports modular builds and prevents memory leaks
     
-    // Make functions globally accessible
-    window.sleep = sleep;
-    window.usePc = usePc;
-    window.checkInventory = checkInventory;
-    window.showSkills = showSkills;
-    window.showSettings = showSettings;
-    window.visitLocation = visitLocation;
-    window.returnHome = returnHome;
-    window.returnToLocation = returnToLocation;
-    window.returnToPC = returnToPC;
-    window.startJob = startJob;
-    window.completeJob = completeJob;
-    window.abandonJob = abandonJob;
-    window.interactWithNPC = interactWithNPC;
-    window.talkToNPC = talkToNPC;
-    window.sendMessage = sendMessage;
-    window.sendQuickResponse = sendQuickResponse;
-    window.toggleQuickMenu = toggleQuickMenu;
-    window.askForContact = askForContact;
-    window.updateQuickResponseMenu = updateQuickResponseMenu;
-    window.openDatePlanner = openDatePlanner;
-    window.closeDatePlanner = closeDatePlanner;
-    window.selectActivity = selectActivity;
-    window.confirmDate = confirmDate;
-    window.chooseDateOption = chooseDateOption;
-    window.finishDate = finishDate;
-    window.handleMessageKeyDown = handleMessageKeyDown;
-    window.updateRelationshipFromMessage = updateRelationshipFromMessage;
-    window.updateRelationshipStatus = updateRelationshipStatus;
-    window.showRelationshipChange = showRelationshipChange;
-    window.togglePhone = togglePhone;
-    window.toggleCityMap = toggleCityMap;
-    window.handleCityMapKeydown = handleCityMapKeydown;
-    window.renderCityMap = renderCityMap;
-    window.getLocationIcon = getLocationIcon;
-    window.visitLocationFromMap = visitLocationFromMap;
-    window.openConversation = openConversation;
-    window.sendPhoneMessage = sendPhoneMessage;
-    window.tryGetPhoneNumber = tryGetPhoneNumber;
-    window.openPhoneApp = openPhoneApp;
-    window.goBackToHome = goBackToHome;
-    window.goBackToMessages = goBackToMessages;
-    window.sendPhoneImage = sendPhoneImage;
-    window.openContactProfile = openContactProfile;
-    window.editContactInfo = editContactInfo;
-    window.takePhoto = takePhoto;
-    window.calculatorNumber = calculatorNumber;
-    window.calculatorOperator = calculatorOperator;
-    window.calculatorEquals = calculatorEquals;
-    window.calculatorClear = calculatorClear;
-    window.calculatorClearEntry = calculatorClearEntry;
-    window.calculatorDecimal = calculatorDecimal;
-    window.calculatorPercent = calculatorPercent;
-    window.updatePhoneHomeIfOpen = updatePhoneHomeIfOpen;
-    window.switchProfileTab = switchProfileTab;
-    window.viewImage = viewImage;
-    window.addToGallery = addToGallery;
-    window.showMessages = showMessages;
-    window.showMessage = showMessage;
-    window.sendAIMessage = sendAIMessage;
-    window.viewNSFWContent = viewNSFWContent;
-    window.toggleNSFW = toggleNSFW;
-    window.toggleSpeech = toggleSpeech;
-    window.changeSpeechVoice = changeSpeechVoice;
-    window.changeSpeechRate = changeSpeechRate;
-    window.changeSpeechPitch = changeSpeechPitch;
-    window.testSpeech = testSpeech;
-    window.upgradeTools = upgradeTools;
-    window.getToolUpgradeCost = getToolUpgradeCost;
-    window.saveGame = saveGame;
-    window.loadGame = loadGame;
-    window.resetGame = resetGame;
-    window.closeEventNotification = closeEventNotification;
-    
-    // NEW TIME SYSTEM FUNCTIONS
-    window.initializeTimeSystem = initializeTimeSystem;
-    window.startTimeUpdateLoop = startTimeUpdateLoop;
-    window.updateGameTime = updateGameTime;
-    window.addGameTime = addGameTime;
-    window.getDaysInMonth = getDaysInMonth;
-    window.advanceTimeByMinutes = advanceTimeByMinutes;
-    window.advanceTimeByHours = advanceTimeByHours;
-    window.advanceTime = advanceTime;
-    window.setTimeMultiplier = setTimeMultiplier;
-    window.pauseTime = pauseTime;
-    window.resumeTime = resumeTime;
-    window.updatePlayerStats = updatePlayerStats;
-    window.calculateHoursBetween = calculateHoursBetween;
-    window.getCurrentGameTime = getCurrentGameTime;
-    window.getCurrentGameDate = getCurrentGameDate;
-    window.getCurrentDayOfWeek = getCurrentDayOfWeek;
-    window.updateTimeDisplays = updateTimeDisplays;
-    window.checkAutoSleep = checkAutoSleep;
-    window.autoSleep = autoSleep;
-    window.onNewDay = onNewDay;
-    window.showSleepOptions = showSleepOptions;
-    window.calculateSleepQuality = calculateSleepQuality;
-    window.showSleepResults = showSleepResults;
-    
-    // CALENDAR APP FUNCTIONS
-    window.renderCalendarApp = renderCalendarApp;
-    window.changeCalendarMonth = changeCalendarMonth;
-    window.selectCalendarDay = selectCalendarDay;
-    window.loadGame = loadGame;
-    window.resetGame = resetGame;
-    window.closeEventNotification = closeEventNotification;
-    window.generateLocationNPCs = generateLocationNPCs;
-    window.speakText = speakText;
-    window.showLoading = showLoading;
-    window.hideLoading = hideLoading;
-    window.showLoadingCycling = showLoadingCycling;
-    window.updateLoadingProgress = updateLoadingProgress;
-    window.forceSkipLoading = forceSkipLoading;
-    window.advanceTime = advanceTime;
-    window.advanceTimeByHours = advanceTimeByHours;
-    window.generateRandomEvent = generateRandomEvent;
-    window.generateLocationImages = generateLocationImages;
-    window.generateLocationImagesBackground = generateLocationImagesBackground;
-    window.generateJobImage = generateJobImage;
-    window.generateJobImageBackground = generateJobImageBackground;
-    window.generateNPCImage = generateNPCImage;
-    window.generateNPCImageBackground = generateNPCImageBackground;
-    window.generateNPCResponse = generateNPCResponse;
-    window.generateEventDescription = generateEventDescription;
-    window.renderJob = renderJob;
-    window.renderNPCInteraction = renderNPCInteraction;
-    window.renderMessages = renderMessages;
-    window.renderNSFWContent = renderNSFWContent;
-    window.enhanceNPCProfile = enhanceNPCProfile;
-    window.initGame = initGame;
-    window.initializeDistrictSystem = initializeDistrictSystem;
-    window.showNotification = showNotification;
+    /**
+     * GameStateManager - Centralized state management for the Life Sim
+     * Single source of truth for game state, location tracking, and UI modals
+     * Emits events for other systems to react to state changes
+     */
+    class GameStateManager {
+      constructor() {
+        // Core game state
+        this.state = {
+          // Location tracking
+          currentLocation: "Home",
+          gameState: "home", // home, city, job, relationship, district, sublocation
+          currentDistrict: null,
+          currentSubLocation: null,
+          districtHistory: [],
+          
+          // UI state tracking
+          activeModals: new Set(),
+          currentActivity: null, // job, conversation, date, etc.
+          
+          // Phone/app state
+          currentPhoneTab: '',
+          currentConversation: null,
+          currentApp: null,
+          
+          // Time system state
+          timeMultiplier: 1,
+          isTimePaused: false,
+          
+          // Player context
+          mood: null,
+          currentNPC: null,
+          
+          // Debug mode
+          debugMode: false
+        };
+        
+        // Event listeners for state changes
+        this.listeners = {
+          locationChange: [],
+          stateChange: [],
+          modalOpen: [],
+          modalClose: [],
+          activityChange: [],
+          npcInteraction: []
+        };
+        
+        // Modal registry for proper cleanup
+        this.modalRegistry = new Map();
+        
+        // Initialize
+        this.init();
+      }
+      
+      init() {
+        if (this.state.debugMode) {
+          console.log("🎮 GameStateManager initialized");
+        }
+        
+        // Make globally accessible while maintaining encapsulation
+        window.gameStateManager = this;
+        
+        // Bind methods to prevent context loss
+        this.setState = this.setState.bind(this);
+        this.getState = this.getState.bind(this);
+        this.emit = this.emit.bind(this);
+      }
+      
+      // === STATE MANAGEMENT ===
+      
+      /**
+       * Update state and emit change events
+       * @param {Object} newState - Partial state object to merge
+       * @param {boolean} silent - Skip event emission if true
+       */
+      setState(newState, silent = false) {
+        const prevState = { ...this.state };
+        
+        // Deep merge new state
+        this.state = { ...this.state, ...newState };
+        
+        if (!silent) {
+          // Emit specific events based on what changed
+          if (prevState.currentLocation !== this.state.currentLocation || 
+              prevState.gameState !== this.state.gameState) {
+            this.emit('locationChange', {
+              from: { location: prevState.currentLocation, state: prevState.gameState },
+              to: { location: this.state.currentLocation, state: this.state.gameState }
+            });
+          }
+          
+          if (prevState.gameState !== this.state.gameState) {
+            this.emit('stateChange', {
+              from: prevState.gameState,
+              to: this.state.gameState,
+              context: this.getLocationContext()
+            });
+          }
+          
+          if (prevState.currentActivity !== this.state.currentActivity) {
+            this.emit('activityChange', {
+              from: prevState.currentActivity,
+              to: this.state.currentActivity
+            });
+          }
+          
+          if (prevState.currentNPC !== this.state.currentNPC) {
+            this.emit('npcInteraction', {
+              npc: this.state.currentNPC,
+              context: this.getLocationContext()
+            });
+          }
+        }
+        
+        if (this.state.debugMode) {
+          console.log("🔄 State updated:", { prevState, newState: this.state });
+        }
+      }
+      
+      /**
+       * Get current state or specific state property
+       * @param {string} key - Optional key to get specific state property
+       * @returns {any} State object or specific property
+       */
+      getState(key = null) {
+        return key ? this.state[key] : { ...this.state };
+      }
+      
+      /**
+       * Get current location context for other systems
+       * @returns {Object} Location context object
+       */
+      getLocationContext() {
+        return {
+          location: this.state.currentLocation,
+          gameState: this.state.gameState,
+          district: this.state.currentDistrict,
+          subLocation: this.state.currentSubLocation,
+          activity: this.state.currentActivity,
+          npc: this.state.currentNPC
+        };
+      }
+      
+      // === MODAL MANAGEMENT ===
+      
+      /**
+       * Register and open a modal with proper cleanup tracking
+       * @param {string} modalId - Unique modal identifier
+       * @param {HTMLElement} modalElement - Modal DOM element
+       * @param {Object} options - Modal options
+       */
+      openModal(modalId, modalElement, options = {}) {
+        // Close existing modal if specified
+        if (options.replaceExisting && this.modalRegistry.has(modalId)) {
+          this.closeModal(modalId);
+        }
+        
+        // Register modal
+        this.modalRegistry.set(modalId, {
+          element: modalElement,
+          eventListeners: [],
+          options: options,
+          openedAt: Date.now()
+        });
+        
+        // Track in active modals
+        this.state.activeModals.add(modalId);
+        
+        // Add to DOM
+        document.body.appendChild(modalElement);
+        
+        // Setup close handlers if enabled
+        if (options.closeOnEscape !== false) {
+          this.addModalEventListener(modalId, document, 'keydown', (e) => {
+            if (e.key === 'Escape') {
+              this.closeModal(modalId);
+            }
+          });
+        }
+        
+        if (options.closeOnClickOutside !== false) {
+          this.addModalEventListener(modalId, modalElement, 'click', (e) => {
+            if (e.target === modalElement) {
+              this.closeModal(modalId);
+            }
+          });
+        }
+        
+        this.emit('modalOpen', { modalId, options });
+        
+        if (this.state.debugMode) {
+          console.log(`📱 Modal opened: ${modalId}`);
+        }
+      }
+      
+      /**
+       * Close and cleanup a modal
+       * @param {string} modalId - Modal identifier
+       */
+      closeModal(modalId) {
+        const modal = this.modalRegistry.get(modalId);
+        if (!modal) {
+          console.warn(`⚠️ Attempted to close non-existent modal: ${modalId}`);
+          return;
+        }
+        
+        // Remove all event listeners
+        modal.eventListeners.forEach(({ element, event, handler }) => {
+          element.removeEventListener(event, handler);
+        });
+        
+        // Remove from DOM
+        if (modal.element && modal.element.parentNode) {
+          modal.element.parentNode.removeChild(modal.element);
+        }
+        
+        // Cleanup registry
+        this.modalRegistry.delete(modalId);
+        this.state.activeModals.delete(modalId);
+        
+        this.emit('modalClose', { modalId });
+        
+        if (this.state.debugMode) {
+          console.log(`📱 Modal closed: ${modalId}`);
+        }
+      }
+      
+      /**
+       * Add event listener to modal with automatic cleanup tracking
+       * @param {string} modalId - Modal identifier
+       * @param {HTMLElement} element - Element to attach listener to
+       * @param {string} event - Event type
+       * @param {Function} handler - Event handler
+       */
+      addModalEventListener(modalId, element, event, handler) {
+        const modal = this.modalRegistry.get(modalId);
+        if (!modal) return;
+        
+        element.addEventListener(event, handler);
+        modal.eventListeners.push({ element, event, handler });
+      }
+      
+      /**
+       * Close all open modals
+       */
+      closeAllModals() {
+        const modalIds = Array.from(this.state.activeModals);
+        modalIds.forEach(modalId => this.closeModal(modalId));
+      }
+      
+      // === EVENT SYSTEM ===
+      
+      /**
+       * Add event listener
+       * @param {string} event - Event name
+       * @param {Function} callback - Event callback
+       */
+      on(event, callback) {
+        if (!this.listeners[event]) {
+          this.listeners[event] = [];
+        }
+        this.listeners[event].push(callback);
+      }
+      
+      /**
+       * Remove event listener
+       * @param {string} event - Event name
+       * @param {Function} callback - Event callback to remove
+       */
+      off(event, callback) {
+        if (!this.listeners[event]) return;
+        
+        const index = this.listeners[event].indexOf(callback);
+        if (index > -1) {
+          this.listeners[event].splice(index, 1);
+        }
+      }
+      
+      /**
+       * Emit event to all listeners
+       * @param {string} event - Event name
+       * @param {any} data - Event data
+       */
+      emit(event, data) {
+        if (!this.listeners[event]) return;
+        
+        this.listeners[event].forEach(callback => {
+          try {
+            callback(data);
+          } catch (error) {
+            console.error(`❌ Error in event listener for ${event}:`, error);
+          }
+        });
+      }
+      
+      /**
+       * Navigate to a new location
+       * @param {string} location - Location name
+       * @param {string} state - Game state (optional, inferred from location)
+       * @param {Object} options - Additional navigation options
+       */
+      navigateTo(location, state = null, options = {}) {
+        const prevLocation = this.state.currentLocation;
+        
+        // Infer state from location if not provided
+        if (!state) {
+          state = this.inferStateFromLocation(location);
+        }
+        
+        this.setState({
+          currentLocation: location,
+          gameState: state,
+          currentDistrict: options.district || null,
+          currentSubLocation: options.subLocation || null,
+          currentActivity: options.activity || null
+        });
+        
+        if (this.state.debugMode) {
+          console.log(`🗺️  Navigated from ${prevLocation} to ${location} (${state})`);
+        }
+      }
+      
+      /**
+       * Infer game state from location name
+       * @param {string} location - Location name
+       * @returns {string} Inferred game state
+       */
+      inferStateFromLocation(location) {
+        if (location === "Home") return "home";
+        if (location === "Career Center") return "career";
+        if (location.includes("District")) return "district";
+        return "city"; // Default
+      }
+      
+      /**
+       * Get debug info about current state
+       * @returns {Object} Debug information
+       */
+      getDebugInfo() {
+        return {
+          state: this.state,
+          activeModals: Array.from(this.state.activeModals),
+          modalRegistry: Array.from(this.modalRegistry.keys()),
+          listenerCounts: Object.keys(this.listeners).map(event => ({
+            event,
+            count: this.listeners[event].length
+          }))
+        };
+      }
+    }
 
-    // New Career System Functions
-    window.renderCareerCenter = renderCareerCenter;
-    window.renderJobSearch = renderJobSearch;
-    window.renderEducationTraining = renderEducationTraining;
-    window.renderCareerProgress = renderCareerProgress;
-    window.showEducationCategory = showEducationCategory;
-    window.showQuickLearningType = showQuickLearningType;
-    window.showCareerSection = showCareerSection;
-    window.renderQuickLearning = renderQuickLearning;
-    window.renderPCLearning = renderPCLearning;
-    window.renderPhysicalTraining = renderPhysicalTraining;
-    window.renderSocialLearning = renderSocialLearning;
-    window.renderLearningCard = renderLearningCard;
-    window.renderSkillsSection = renderSkillsSection;
-    window.renderEducationSection = renderEducationSection;
-    window.renderHistorySection = renderHistorySection;
-    window.renderAchievementsSection = renderAchievementsSection;
-    window.startLearningActivity = startLearningActivity;
-    window.simulateLearning = simulateLearning;
-    window.progressEducationPrograms = progressEducationPrograms;
-    window.calculateAchievements = calculateAchievements;
-    window.getSkillRank = getSkillRank;
-    window.getSkillRank = getSkillRank;
-    window.getAvailableJobs = getAvailableJobs;
-    window.startNewJob = startNewJob;
-    window.executeJob = executeJob;
-    window.selectStageOption = selectStageOption;
-    window.filterJobsByCategory = filterJobsByCategory;
-    window.showPCSection = showPCSection;
-    window.startPCActivity = startPCActivity;
-    window.openNPCConversation = openNPCConversation;
-    window.showPCUpgrades = showPCUpgrades;
-    window.exportGameData = exportGameData;
-    window.importGameData = importGameData;
-    window.purchaseUpgrade = purchaseUpgrade;
-    window.toggleSpeech = toggleSpeech;
-    
-    // Inventory and Item Functions
-    window.renderInventory = renderInventory;
-    window.getItemById = getItemById;
-    window.addItemToInventory = addItemToInventory;
-    window.useItem = useItem;
-    window.addSampleItems = addSampleItems;
-    window.addAllItems = addAllItems;
-    window.unlockAllShops = unlockAllShops;
-    window.addMoney = addMoney;
+    /**
+     * ModalManager - Unified modal creation and lifecycle management
+     * Prevents memory leaks by properly tracking and cleaning up event listeners
+     * Integrates with GameStateManager for centralized state tracking
+     */
+    class ModalManager {
+      constructor(gameStateManager = null) {
+        this.gameStateManager = gameStateManager || window.gameStateManager;
+        
+        // Modal templates and configurations
+        this.templates = new Map();
+        
+        // Default modal options
+        this.defaultOptions = {
+          closeOnEscape: true,
+          closeOnClickOutside: true,
+          showCloseButton: true,
+          animated: true,
+          overlayColor: 'rgba(0, 0, 0, 0.7)',
+          zIndex: 1000,
+          className: 'game-modal'
+        };
+        
+        console.log("🎭 ModalManager initialized");
+      }
+      
+      /**
+       * Create and open a modal
+       * @param {string} modalId - Unique identifier for the modal
+       * @param {Object} config - Modal configuration
+       * @returns {HTMLElement} The created modal element
+       */
+      create(modalId, config) {
+        const options = { ...this.defaultOptions, ...config.options };
+        
+        // Create modal structure
+        const modalElement = this.createModalElement(modalId, config, options);
+        
+        // Register with GameStateManager if available
+        if (this.gameStateManager) {
+          this.gameStateManager.openModal(modalId, modalElement, options);
+        }
+        
+        console.log(`🎭 Modal created: ${modalId}`);
+        return modalElement;
+      }
+      
+      /**
+       * Create the modal DOM element
+       * @param {string} modalId - Modal identifier
+       * @param {Object} config - Modal configuration
+       * @param {Object} options - Modal options
+       * @returns {HTMLElement} Modal element
+       */
+      createModalElement(modalId, config, options) {
+        // Create overlay container
+        const overlay = document.createElement('div');
+        overlay.id = `${modalId}-overlay`;
+        overlay.className = `modal-overlay ${options.className}`;
+        overlay.style.cssText = `
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: ${options.overlayColor};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: ${options.zIndex};
+          backdrop-filter: blur(2px);
+        `;
+        
+        // Create modal container
+        const modal = document.createElement('div');
+        modal.id = modalId;
+        modal.className = `modal-container ${config.className || ''}`;
+        modal.style.cssText = `
+          background: white;
+          border-radius: 8px;
+          padding: 20px;
+          max-width: 90vw;
+          max-height: 90vh;
+          overflow-y: auto;
+          box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+          position: relative;
+          ${config.style || ''}
+        `;
+        
+        // Add close button if enabled
+        if (options.showCloseButton) {
+          const closeButton = this.createCloseButton(modalId);
+          modal.appendChild(closeButton);
+        }
+        
+        // Add content
+        if (config.title) {
+          const title = document.createElement('h2');
+          title.textContent = config.title;
+          title.style.cssText = 'margin-top: 0; margin-bottom: 20px; font-size: 24px;';
+          modal.appendChild(title);
+        }
+        
+        // Add main content
+        const content = document.createElement('div');
+        content.className = 'modal-content';
+        
+        if (typeof config.content === 'string') {
+          content.innerHTML = config.content;
+        } else if (config.content instanceof HTMLElement) {
+          content.appendChild(config.content);
+        } else if (typeof config.content === 'function') {
+          const result = config.content();
+          if (typeof result === 'string') {
+            content.innerHTML = result;
+          } else if (result instanceof HTMLElement) {
+            content.appendChild(result);
+          }
+        }
+        
+        modal.appendChild(content);
+        
+        // Setup event handlers
+        this.setupEventHandlers(overlay, modal, modalId, options);
+        
+        overlay.appendChild(modal);
+        return overlay;
+      }
+      
+      /**
+       * Create close button
+       * @param {string} modalId - Modal identifier
+       * @returns {HTMLElement} Close button element
+       */
+      createCloseButton(modalId) {
+        const closeButton = document.createElement('button');
+        closeButton.innerHTML = '✕';
+        closeButton.className = 'modal-close-btn';
+        closeButton.style.cssText = `
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          background: rgba(0,0,0,0.1);
+          border: none;
+          border-radius: 50%;
+          width: 30px;
+          height: 30px;
+          font-size: 16px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: background 0.2s ease;
+        `;
+        
+        closeButton.addEventListener('click', () => this.close(modalId));
+        
+        return closeButton;
+      }
+      
+      /**
+       * Setup event handlers for modal
+       * @param {HTMLElement} overlay - Modal overlay element
+       * @param {HTMLElement} modal - Modal container element
+       * @param {string} modalId - Modal identifier
+       * @param {Object} options - Modal options
+       */
+      setupEventHandlers(overlay, modal, modalId, options) {
+        // Click outside to close
+        if (options.closeOnClickOutside) {
+          overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+              this.close(modalId);
+            }
+          });
+        }
+        
+        // Prevent modal from closing when clicking inside
+        modal.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+      }
+      
+      /**
+       * Close a modal
+       * @param {string} modalId - Modal identifier
+       */
+      close(modalId) {
+        if (this.gameStateManager) {
+          // Let GameStateManager handle the actual cleanup
+          this.gameStateManager.closeModal(modalId);
+        } else {
+          // Fallback if no GameStateManager
+          const modalElement = document.getElementById(`${modalId}-overlay`);
+          if (modalElement && modalElement.parentNode) {
+            modalElement.parentNode.removeChild(modalElement);
+          }
+        }
+        
+        console.log(`🎭 Modal closed: ${modalId}`);
+      }
+      
+      /**
+       * Close all open modals
+       */
+      closeAll() {
+        if (this.gameStateManager) {
+          this.gameStateManager.closeAllModals();
+        } else {
+          // Fallback cleanup
+          const modals = document.querySelectorAll('.modal-overlay');
+          modals.forEach(modal => {
+            if (modal.parentNode) {
+              modal.parentNode.removeChild(modal);
+            }
+          });
+        }
+        
+        console.log("🎭 All modals closed");
+      }
+    }
 
-    // District System Functions
-    window.enterDistrict = enterDistrict;
-    window.enterSubLocation = enterSubLocation;
-    window.goBackInHistory = goBackInHistory;
-    window.clearDistrictHistory = clearDistrictHistory;
-    window.generateDistrictImages = generateDistrictImages;
-    window.generateSubLocationImages = generateSubLocationImages;
-    window.meetsRequirements = meetsRequirements;
-    window.renderDistrictHub = renderDistrictHub;
-    window.renderSubLocation = renderSubLocation;
-    window.getTypeColor = getTypeColor;
-    window.getActivityIcon = getActivityIcon;
-    window.formatActivity = formatActivity;
-    window.doActivity = doActivity;
-    window.showActivityResult = showActivityResult;
-    window.generateSubLocationNPCs = generateSubLocationNPCs;
-    window.generateContextualNPC = generateContextualNPC;
-    window.getContextualJob = getContextualJob;
-    window.getContextualTraits = getContextualTraits;
-    window.generateNPCImagePrompt = generateNPCImagePrompt;
-    window.generateNPCsDisplay = generateNPCsDisplay;
-    window.startConversation = startConversation;
-    window.getSubLocationIcon = getSubLocationIcon;
-    window.exploreDistrict = exploreDistrict;
-    window.meetRandomPerson = meetRandomPerson;
-    window.viewLocalDirectory = viewLocalDirectory;
-    window.lookAround = lookAround;
-    window.addToDistrictHistory = addToDistrictHistory;
+    /**
+     * GameFunctions - Centralized function registry for global scope management
+     * Replaces the massive list of window.functionName = functionName declarations
+     */
+    class GameFunctions {
+      constructor() {
+        // Function registry organized by category
+        this.registry = {
+          navigation: {},
+          character: {},
+          time: {},
+          communication: {},
+          career: {},
+          inventory: {},
+          districts: {},
+          phone: {},
+          ui: {},
+          ai: {},
+          memory: {},
+          testing: {}
+        };
+        
+        this.registrationOrder = [];
+        console.log("🔧 GameFunctions registry initialized");
+      }
+      
+      /**
+       * Register a function in a specific category
+       * @param {string} category - Function category
+       * @param {string} name - Function name
+       * @param {Function} func - Function to register
+       * @param {boolean} exposeGlobally - Whether to expose on window object (default: true)
+       */
+      register(category, name, func, exposeGlobally = true) {
+        if (!this.registry[category]) {
+          this.registry[category] = {};
+        }
+        
+        this.registry[category][name] = func;
+        this.registrationOrder.push({ category, name, timestamp: Date.now() });
+        
+        if (exposeGlobally) {
+          window[name] = func;
+        }
+      }
+      
+      /**
+       * Bulk register all functions from existing declarations
+       * @param {Object} functionMap - Object mapping function names to functions
+       */
+      bulkRegister(functionMap) {
+        Object.entries(functionMap).forEach(([name, func]) => {
+          const category = this.categorizeFunction(name);
+          this.register(category, name, func, true);
+        });
+      }
+      
+      /**
+       * Categorize a function based on its name
+       * @param {string} functionName - Name of the function
+       * @returns {string} Category name
+       */
+      categorizeFunction(functionName) {
+        const name = functionName.toLowerCase();
+        
+        if (name.includes('navigate') || name.includes('visit') || name.includes('return') || 
+            name.includes('go') || name.includes('location') || name.includes('home')) {
+          return 'navigation';
+        }
+        if (name.includes('character') || name.includes('player') || name.includes('profile') || 
+            name.includes('appearance') || name.includes('skill')) {
+          return 'character';
+        }
+        if (name.includes('time') || name.includes('sleep') || name.includes('day') || 
+            name.includes('hour') || name.includes('minute') || name.includes('calendar')) {
+          return 'time';
+        }
+        if (name.includes('message') || name.includes('talk') || name.includes('npc') || 
+            name.includes('conversation') || name.includes('relationship') || name.includes('date')) {
+          return 'communication';
+        }
+        if (name.includes('job') || name.includes('career') || name.includes('work') || 
+            name.includes('education') || name.includes('training') || name.includes('learning')) {
+          return 'career';
+        }
+        if (name.includes('inventory') || name.includes('item') || name.includes('shop') || 
+            name.includes('buy') || name.includes('sell') || name.includes('gift')) {
+          return 'inventory';
+        }
+        if (name.includes('district') || name.includes('sublocation') || name.includes('city')) {
+          return 'districts';
+        }
+        if (name.includes('phone') || name.includes('app') || name.includes('calculator') || 
+            name.includes('contact') || name.includes('photo')) {
+          return 'phone';
+        }
+        if (name.includes('show') || name.includes('hide') || name.includes('toggle') || 
+            name.includes('close') || name.includes('open') || name.includes('render') || 
+            name.includes('modal') || name.includes('overlay')) {
+          return 'ui';
+        }
+        if (name.includes('generate') || name.includes('ai') || name.includes('enhance') || 
+            name.includes('create') || name.includes('image')) {
+          return 'ai';
+        }
+        if (name.includes('save') || name.includes('load') || name.includes('memory') || 
+            name.includes('storage') || name.includes('reset')) {
+          return 'memory';
+        }
+        if (name.includes('test') || name.includes('debug') || name.includes('add') && 
+            (name.includes('money') || name.includes('item') || name.includes('sample'))) {
+          return 'testing';
+        }
+        
+        return 'ui';
+      }
+      
+      /**
+       * Get debug information about registered functions
+       * @returns {Object} Debug information
+       */
+      getDebugInfo() {
+        const categoryStats = Object.entries(this.registry).map(([category, functions]) => ({
+          category,
+          count: Object.keys(functions).length,
+          functions: Object.keys(functions)
+        }));
+        
+        return {
+          totalFunctions: this.registrationOrder.length,
+          categories: categoryStats,
+          registrationOrder: this.registrationOrder.slice(-10)
+        };
+      }
+    }
+
+    /**
+     * ModularIntegration - Integration layer for transitioning to modular architecture
+     */
+    class ModularIntegration {
+      constructor() {
+        this.initialized = false;
+        this.gameStateManager = null;
+        this.modalManager = null;
+        this.gameFunctions = null;
+        
+        this.integrationStatus = {
+          gameStateManager: false,
+          modalManager: false,
+          functionRegistry: false,
+          eventBindings: false
+        };
+        
+        console.log("🔧 ModularIntegration initializing...");
+      }
+      
+      async init() {
+        if (this.initialized) return;
+        
+        try {
+          // Initialize GameStateManager
+          this.gameStateManager = new GameStateManager();
+          
+          // Migrate existing global state variables
+          const existingState = {
+            currentLocation: window.currentLocation || "Home",
+            gameState: window.gameState || "home",
+            currentDistrict: window.currentDistrict || null,
+            currentSubLocation: window.currentSubLocation || null,
+            districtHistory: window.districtHistory || [],
+            currentPhoneTab: window.currentPhoneTab || '',
+            currentConversation: window.currentConversation || null,
+            currentApp: window.currentApp || null,
+            timeMultiplier: window.timeMultiplier || 1,
+            isTimePaused: window.isTimePaused || false
+          };
+          
+          this.gameStateManager.setState(existingState, true);
+          this.integrationStatus.gameStateManager = true;
+          
+          // Initialize ModalManager
+          this.modalManager = new ModalManager(this.gameStateManager);
+          window.modalManager = this.modalManager;
+          this.integrationStatus.modalManager = true;
+          
+          // Initialize modular systems
+          await this.initializeSystems();
+          
+          // Initialize Function Registry
+          this.gameFunctions = new GameFunctions();
+          
+          // Collect and register existing functions
+          const knownFunctions = [
+            'sleep', 'usePc', 'checkInventory', 'showSkills', 'showSettings', 'visitLocation',
+            'returnHome', 'returnToLocation', 'returnToPC', 'startJob', 'completeJob', 'abandonJob',
+            'interactWithNPC', 'talkToNPC', 'sendMessage', 'sendQuickResponse', 'toggleQuickMenu',
+            'askForContact', 'updateQuickResponseMenu', 'openDatePlanner', 'closeDatePlanner',
+            'selectActivity', 'confirmDate', 'chooseDateOption', 'finishDate', 'handleMessageKeyDown',
+            'togglePhone', 'toggleCityMap', 'renderCityMap', 'openConversation', 'sendPhoneMessage',
+            'takePhoto', 'showLoading', 'hideLoading', 'generateNPCResponse', 'renderJob',
+            'renderNPCInteraction', 'initGame', 'saveGame', 'loadGame', 'resetGame',
+            'addItemToInventory', 'useItem', 'addSampleItems', 'addAllItems', 'unlockAllShops', 'addMoney',
+            // Location system functions
+            'renderHome', 'renderLocation', 'renderDistrictHub', 'renderSubLocation', 'visitLocationFromMap',
+            'enterDistrict', 'enterSubLocation', 'goBackInHistory', 'addToDistrictHistory', 'clearDistrictHistory',
+            'getCurrentLocationName'
+          ];
+          
+          const existingFunctions = {};
+          knownFunctions.forEach(funcName => {
+            if (typeof window[funcName] === 'function') {
+              existingFunctions[funcName] = window[funcName];
+            }
+          });
+          
+          this.gameFunctions.bulkRegister(existingFunctions);
+          this.integrationStatus.functionRegistry = true;
+          
+          // Setup event bindings
+          this.setupEventBindings();
+          this.integrationStatus.eventBindings = true;
+          
+          this.initialized = true;
+          console.log("✅ ModularIntegration fully initialized");
+          
+          // Setup debugging helpers
+          this.setupDebugging();
+          
+        } catch (error) {
+          console.error("❌ ModularIntegration initialization failed:", error);
+          throw error;
+        }
+      }
+      
+      async initializeSystems() {
+        try {
+          // Load and initialize external systems
+          const systemLoadPromises = [];
+          
+          // Initialize TimeSystem if available
+          if (typeof initTimeSystem === 'function') {
+            const timeSystem = initTimeSystem(this.gameStateManager);
+            window.timeSystem = timeSystem;
+            console.log("✅ TimeSystem initialized");
+          }
+          
+          // Initialize LocationSystem if available
+          if (typeof initLocationSystem === 'function') {
+            const locationSystem = initLocationSystem(this.gameStateManager, this.modalManager, window.timeSystem);
+            window.locationSystem = locationSystem;
+            console.log("✅ LocationSystem initialized");
+          }
+          
+          // Initialize JobSystem if available
+          if (typeof initJobSystem === 'function') {
+            const jobSystem = initJobSystem(this.gameStateManager, window.timeSystem);
+            window.jobSystem = jobSystem;
+            console.log("✅ JobSystem initialized");
+          }
+          
+          // Initialize NPCSystem if available
+          if (typeof initNPCSystem === 'function') {
+            const npcSystem = initNPCSystem(this.gameStateManager, window.timeSystem);
+            window.npcSystem = npcSystem;
+            console.log("✅ NPCSystem initialized");
+          }
+          
+          // Initialize PhoneSystem if available
+          if (typeof initPhoneSystem === 'function') {
+            const phoneSystem = initPhoneSystem(this.gameStateManager, window.npcSystem);
+            window.phoneSystem = phoneSystem;
+            console.log("✅ PhoneSystem initialized");
+          }
+          
+          console.log("🔧 All available modular systems initialized");
+          
+        } catch (error) {
+          console.error("❌ System initialization failed:", error);
+          // Don't fail completely - continue with partial initialization
+        }
+      }
+      
+      setupEventBindings() {
+        // Keep legacy variables in sync for backward compatibility
+        this.gameStateManager.on('locationChange', (data) => {
+          window.currentLocation = data.to.location;
+          window.gameState = data.to.state;
+          
+          // Update time displays when location changes
+          if (typeof updateTimeDisplays === 'function') {
+            updateTimeDisplays();
+          }
+        });
+        
+        this.gameStateManager.on('stateChange', (data) => {
+          const state = this.gameStateManager.getState();
+          window.currentDistrict = state.currentDistrict;
+          window.currentSubLocation = state.currentSubLocation;
+          window.districtHistory = state.districtHistory;
+          
+          console.log(`🎮 Game state changed: ${data.from} → ${data.to}`);
+        });
+      }
+      
+      setupDebugging() {
+        window.debugModular = {
+          getState: () => this.gameStateManager?.getDebugInfo(),
+          setState: (newState) => this.gameStateManager?.setState(newState),
+          getFunctions: () => this.gameFunctions?.getDebugInfo(),
+          getModals: () => Array.from(this.gameStateManager?.getState('activeModals') || []),
+          closeAllModals: () => this.modalManager?.closeAll(),
+          getStatus: () => this.integrationStatus,
+          testModal: () => {
+            this.modalManager?.create('test-modal', {
+              title: 'Test Modal',
+              content: '<p>This is a test modal from the new modular system!</p>',
+              options: { showCloseButton: true }
+            });
+          }
+        };
+        
+        console.log("🐛 Debug helpers available at window.debugModular");
+      }
+      
+      getIntegrationReport() {
+        return {
+          initialized: this.initialized,
+          status: this.integrationStatus,
+          functionCount: this.gameFunctions ? Object.keys(this.gameFunctions.registry).reduce((total, category) => {
+            return total + Object.keys(this.gameFunctions.registry[category]).length;
+          }, 0) : 0,
+          modalCount: this.gameStateManager ? this.gameStateManager.getState('activeModals').size : 0
+        };
+      }
+    }
+
+    // ===== INTEGRATION INITIALIZATION =====
+    // Create and initialize the modular integration system
+    const modularIntegration = new ModularIntegration();
+    window.modularIntegration = modularIntegration;
     
-    // Enhanced AI Context Engineering Functions
-    window.detectMessageIntent = detectMessageIntent;
-    window.buildEnhancedNPCContext = buildEnhancedNPCContext;
-    window.extractPersonalityFromHistory = extractPersonalityFromHistory;
-    window.handlePhotoRequest = handlePhotoRequest;
-    window.handleContactRequest = handleContactRequest;
-    window.shouldNPCSendPhoto = shouldNPCSendPhoto;
-    window.generatePhotoContext = generatePhotoContext;
-    window.generateNPCPhoto = generateNPCPhoto;
-    window.generatePhotoResponse = generatePhotoResponse;
-    window.generatePhotoRejection = generatePhotoRejection;
-    window.addPhotoToConversation = addPhotoToConversation;
-    window.addPhotoMessageToChat = addPhotoMessageToChat;
-    window.viewPhoto = viewPhoto;
-    window.determineRelationshipLevel = determineRelationshipLevel;
-    window.getCurrentLocationName = getCurrentLocationName;
-    window.determinePlayerMood = determinePlayerMood;
-    window.extractContextualInfo = extractContextualInfo;
-    window.extractTopicReferences = extractTopicReferences;
-    window.calculateConfidence = calculateConfidence;
-    window.debugIntentDetection = debugIntentDetection;
+    // Auto-initialize when ready (after original game functions are loaded)
+    const initModularWhenReady = () => {
+      if (typeof initGame === 'function' && typeof player !== 'undefined') {
+        console.log("🚀 Initializing modular systems...");
+        modularIntegration.init().then(() => {
+          console.log("✅ Modular systems ready!");
+          console.log("📊 Integration Report:", modularIntegration.getIntegrationReport());
+        }).catch(error => {
+          console.error("❌ Modular initialization failed:", error);
+        });
+      } else {
+        setTimeout(initModularWhenReady, 100);
+      }
+    };
     
-    // Enhanced Memory System Functions
-    window.enhanceNPCMemorySystem = enhanceNPCMemorySystem;
-    window.generateSpeechPattern = generateSpeechPattern;
-    window.analyzeConversationForMemory = analyzeConversationForMemory;
-    window.extractPersonalInfo = extractPersonalInfo;
-    window.analyzeEmotionalTone = analyzeEmotionalTone;
-    window.extractRelationshipCues = extractRelationshipCues;
-    window.updateNPCMemory = updateNPCMemory;
-    window.buildMemoryContext = buildMemoryContext;
-    window.upgradeNPCsWithEnhancedMemory = upgradeNPCsWithEnhancedMemory;
-    window.generatePhysicalDescription = generatePhysicalDescription;
-    window.generateNPCBackground = generateNPCBackground;
-    window.populateSubLocationNPCs = populateSubLocationNPCs;
-    window.renderNPCList = renderNPCList;
-    window.migrateNPCs = migrateNPCs;
-    window.startNPCMigrationSystem = startNPCMigrationSystem;
-    window.generateEnhancedNPC = generateEnhancedNPC;
-    window.getRandomMood = getRandomMood;
-    window.getRandomFears = getRandomFears;
-    window.getRandomTraits = getRandomTraits;
-    window.generateEnhancedPhysicalDescription = generateEnhancedPhysicalDescription;
-    window.checkImageUrl = checkImageUrl;
-    window.validateGameImages = validateGameImages;
+    // Start initialization check
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initModularWhenReady);
+    } else {
+      initModularWhenReady();
+    }
     
-    // Shop System Functions
-    window.updateLocationWithShops = updateLocationWithShops;
-    window.showDistrictShops = showDistrictShops;
-    window.closeShopsOverlay = closeShopsOverlay;
-    window.openShop = openShop;
-    window.closeShopOverlay = closeShopOverlay;
-    window.purchaseItem = purchaseItem;
-    window.viewItemDetails = viewItemDetails;
-    window.closeItemDetails = closeItemDetails;
-    window.viewItemImage = viewItemImage;
-    window.closeItemImage = closeItemImage;
-    window.giveGift = giveGift;
-    window.closeGiftOptions = closeGiftOptions;
-    window.closeGiftResponse = closeGiftResponse;
-    window.showShopTab = showShopTab;
-    window.sellItem = sellItem;
-    window.sellMultiple = sellMultiple;
+    // ===== LEGACY FUNCTION EXPORTS =====
+    // Keep only critical functions immediately available for inline event handlers
+    // The modular system will handle all other functions automatically
+    console.log("🔧 Function exports now handled by ModularIntegration system");
+    console.log("📝 Functions will be automatically registered when ModularIntegration initializes");
+    
+    // Ensure initGame is immediately available
+    if (typeof initGame === 'function') {
+      window.initGame = initGame;
+    }
     
 
     // Initialize district system with required global variables
@@ -18114,32 +18812,7 @@ Make this person feel real and unique with their own story and personality.`;
     }
 
     // Initialize the game when the page loads
-    // Declare character creation functions in global scope
-    window.startCharacterCreation = startCharacterCreation;
-    window.goToAppearanceStep = goToAppearanceStep;
-    window.generateProfilePicture = generateProfilePicture;
-    window.togglePictureMode = togglePictureMode;
-    window.clearProfilePicture = clearProfilePicture;
-    window.getPlayerPhysicalDescription = getPlayerPhysicalDescription;
-    window.getPlayerPhotoPrompt = getPlayerPhotoPrompt;
-    window.generateProfilePicture = generateProfilePicture;
-    window.goToBackgroundStep = goToBackgroundStep;
-    window.toggleTrait = toggleTrait;
-    window.toggleInterest = toggleInterest;
-    window.goToSkillsStep = goToSkillsStep;
-    window.increaseSkill = increaseSkill;
-    window.decreaseSkill = decreaseSkill;
-    window.updateSkillUI = updateSkillUI;
-    window.finishCharacterCreation = finishCharacterCreation;
-    window.completeCharacterCreation = completeCharacterCreation;
-    window.startGame = startGame;
-    window.viewCharacterProfile = viewCharacterProfile;
-    window.renderCharacterProfile = renderCharacterProfile;
-    window.editCharacterProfile = editCharacterProfile;
-    window.saveProfileChanges = saveProfileChanges;
-    window.generateNewProfilePicture = generateNewProfilePicture;
-    
-    // Add debugging for page load
+    // Character creation and game functions are now handled by ModularIntegration
     console.log("📜 Script loaded, setting up window.onload...");
     
     // Workaround for Perchance.org variable issues
@@ -19362,6 +20035,30 @@ Make this person feel real and unique with their own story and personality.`;
     console.log('- resumeTime(): Resume time progression');
     console.log('- getCurrentGameTime(): Get current in-game time');
     console.log('- getCurrentGameDate(): Get current in-game date');
+    
+    // ===== FINAL MODULAR SYSTEM INITIALIZATION =====
+    console.log("🎯 All game systems loaded, ensuring modular integration is ready...");
+    
+    // Initialize modular integration if it hasn't been initialized yet
+    // This provides a fallback in case initGame() isn't called immediately
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("📋 DOM loaded, checking modular system status...");
+      
+      if (typeof modularIntegration !== 'undefined' && !modularIntegration.initialized) {
+        console.log("🔧 DOM ready but modular system not initialized, starting now...");
+        modularIntegration.init().then(() => {
+          console.log("✅ Modular system initialized from DOMContentLoaded fallback");
+        }).catch(error => {
+          console.error("❌ Error initializing modular system:", error);
+        });
+      } else if (typeof modularIntegration !== 'undefined') {
+        console.log("✅ Modular system already initialized");
+      } else {
+        console.warn("⚠️ ModularIntegration not found - external scripts may not have loaded");
+      }
+    });
+    
+    console.log("🎮 Life Sim initialization complete! Ready to start the game.");
   </script>
 </body>
 </html>

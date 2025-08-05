@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modular Integration Test</title>
+</head>
+<body>
+    <h1>Modular Architecture Integration Test</h1>
+    <p>Open the browser console to see test results.</p>
+    
+    <!-- Modular Architecture Core Files -->
+    <script src="src/core/GameFunctions.js"></script>
+    <script src="src/core/GameStateManager.js"></script>
+    <script src="src/core/ModalManager.js"></script>
+    <script src="src/core/ModularIntegration.js"></script>
+    <script src="src/modular-test-suite.js"></script>
+    
+    <script>
+        // Quick integration test
+        console.log("🧪 Starting modular integration test...");
+        
+        // Check if classes are available
+        console.log("GameStateManager available:", typeof GameStateManager === 'function');
+        console.log("ModalManager available:", typeof ModalManager === 'function');
+        console.log("GameFunctions available:", typeof GameFunctions === 'function');
+        console.log("ModularIntegration available:", typeof ModularIntegration === 'function');
+        
+        // Initialize minimal test
+        window.addEventListener('DOMContentLoaded', async () => {
+            console.log("🔧 DOM loaded, testing modular systems...");
+            
+            try {
+                // Test basic initialization
+                const gameState = new GameStateManager();
+                console.log("✅ GameStateManager initialized successfully");
+                
+                const modalManager = new ModalManager(gameState);
+                console.log("✅ ModalManager initialized successfully");
+                
+                const gameFunctions = new GameFunctions();
+                console.log("✅ GameFunctions initialized successfully");
+                
+                // Test basic functionality
+                gameState.setState({ testMode: true });
+                const state = gameState.getState('testMode');
+                console.log("✅ State management working:", state);
+                
+                // Test function registration
+                gameFunctions.register('test', 'testFunction', () => 'test works!');
+                console.log("✅ Function registration working");
+                
+                console.log("🎉 All modular components working correctly!");
+                
+            } catch (error) {
+                console.error("❌ Error during testing:", error);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Verify UIRenderer System",
+			"type": "shell",
+			"command": "powershell",
+			"args": [
+				"-Command",
+				"Write-Host 'UIRenderer.js System Verification'; Write-Host '================================'; $content = Get-Content 'src/systems/UIRenderer.js' -TotalCount 20; Write-Host 'First 20 lines:'; $content; Write-Host ''; Write-Host 'File Stats:'; $stats = Get-ChildItem 'src/systems/UIRenderer.js'; Write-Host ('Size: {0} KB' -f [math]::Round($stats.Length/1KB, 2)); $lineCount = (Get-Content 'src/systems/UIRenderer.js').Count; Write-Host ('Lines: {0}' -f $lineCount); Write-Host ''; Write-Host 'System Integration Check:'; if (Test-Path 'src/core/ModularIntegration.js') { Write-Host '✅ ModularIntegration.js exists'; $intContent = Get-Content 'src/core/ModularIntegration.js' | Select-String 'UIRenderer'; if ($intContent) { Write-Host '✅ UIRenderer referenced in ModularIntegration.js' } else { Write-Host '❌ UIRenderer not found in ModularIntegration.js' } } else { Write-Host '❌ ModularIntegration.js missing' }; Write-Host ''; Write-Host 'HTML Integration Check:'; if (Test-Path 'index.html') { $htmlContent = Get-Content 'index.html' | Select-String 'UIRenderer.js'; if ($htmlContent) { Write-Host '✅ UIRenderer.js script tag found in index.html' } else { Write-Host '❌ UIRenderer.js script tag missing from index.html' } } else { Write-Host '❌ index.html missing' }"
+			],
+			"group": "test",
+			"isBackground": false
+		}
+	]
+}
