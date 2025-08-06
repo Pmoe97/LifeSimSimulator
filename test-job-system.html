@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job System Test</title>
+    
+    <!-- Job System Module Imports -->
+    <link rel="stylesheet" href="src/styles/JobSystem.css">
+    <script src="src/data/CareerData.js"></script>
+    <script src="src/data/LearningData.js"></script>
+    <script src="src/systems/JobSystem.js"></script>
+    
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 4px; }
+        .test-result.pass { background: #d4edda; color: #155724; }
+        .test-result.fail { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🧪 JobSystem Module Test</h1>
+    
+    <div class="test-section">
+        <h2>Module Loading Tests</h2>
+        <div id="moduleTests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Data Validation Tests</h2>
+        <div id="dataTests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>JobSystem Integration Tests</h2>
+        <div id="integrationTests"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Sample Job Cards</h2>
+        <div id="sampleJobs"></div>
+    </div>
+    
+    <script>
+        // Mock dependencies for testing
+        const mockGameStateManager = {
+            navigateTo: (title, state) => console.log(`Navigate to: ${title} (${state})`)
+        };
+        
+        const mockPlayer = {
+            money: 1000,
+            energy: 100,
+            skills: {
+                programming: 5,
+                design: 3,
+                fitness: 4,
+                social: 6,
+                mathematics: 4,
+                art: 2,
+                creativity: 5,
+                cybersecurity: 1,
+                health: 3,
+                business: 2,
+                leadership: 1,
+                writing: 3
+            },
+            career: {
+                jobLevel: 1,
+                reputation: 25,
+                experience: 0,
+                workHistory: [],
+                currentJob: null
+            },
+            day: 1
+        };
+        
+        const mockUIRenderer = {
+            renderHome: () => console.log("Render Home called")
+        };
+        
+        // Test Functions
+        function runModuleTests() {
+            const tests = [
+                {
+                    name: "CareerData Module Loaded",
+                    test: () => typeof window.CareerData !== 'undefined' && window.CareerData.jobCategories
+                },
+                {
+                    name: "LearningData Module Loaded", 
+                    test: () => typeof window.LearningData !== 'undefined' && window.LearningData.pcActivities
+                },
+                {
+                    name: "JobSystem Class Available",
+                    test: () => typeof window.JobSystem !== 'undefined'
+                },
+                {
+                    name: "CSS Styles Applied",
+                    test: () => {
+                        const testEl = document.createElement('div');
+                        testEl.className = 'job-card';
+                        document.body.appendChild(testEl);
+                        const styles = window.getComputedStyle(testEl);
+                        const hasStyles = styles.borderRadius && styles.borderRadius !== '0px';
+                        document.body.removeChild(testEl);
+                        return hasStyles;
+                    }
+                }
+            ];
+            
+            return runTests(tests);
+        }
+        
+        function runDataTests() {
+            const tests = [
+                {
+                    name: "CareerData has job categories",
+                    test: () => Object.keys(window.CareerData.jobCategories).length > 0
+                },
+                {
+                    name: "Technology category has jobs",
+                    test: () => window.CareerData.jobCategories.technology && 
+                                window.CareerData.jobCategories.technology.jobs.length > 0
+                },
+                {
+                    name: "Learning activities are available",
+                    test: () => window.LearningData.pcActivities.length > 0 &&
+                                window.LearningData.physicalActivities.length > 0 &&
+                                window.LearningData.socialLearning.length > 0
+                },
+                {
+                    name: "Job has required properties",
+                    test: () => {
+                        const firstJob = window.CareerData.jobCategories.technology.jobs[0];
+                        return firstJob.id && firstJob.title && firstJob.payRange && firstJob.skillReqs;
+                    }
+                }
+            ];
+            
+            return runTests(tests);
+        }
+        
+        function runIntegrationTests() {
+            try {
+                const jobSystem = new JobSystem(mockGameStateManager, mockPlayer, mockUIRenderer);
+                
+                const tests = [
+                    {
+                        name: "JobSystem instantiates successfully",
+                        test: () => jobSystem instanceof JobSystem
+                    },
+                    {
+                        name: "Can get available jobs",
+                        test: () => {
+                            const jobs = jobSystem.getAvailableJobs();
+                            return Array.isArray(jobs) && jobs.length > 0;
+                        }
+                    },
+                    {
+                        name: "Can render job card",
+                        test: () => {
+                            const firstJob = window.CareerData.jobCategories.technology.jobs[0];
+                            const cardHtml = jobSystem.renderJobCard(firstJob);
+                            return cardHtml.includes('job-card') && cardHtml.includes(firstJob.title);
+                        }
+                    },
+                    {
+                        name: "Global functions are accessible",
+                        test: () => {
+                            const globalFuncs = jobSystem.getGlobalFunctions();
+                            return typeof globalFuncs.renderCareerCenter === 'function';
+                        }
+                    }
+                ];
+                
+                return runTests(tests);
+            } catch (error) {
+                return [{ name: "JobSystem Integration", passed: false, error: error.message }];
+            }
+        }
+        
+        function runTests(tests) {
+            return tests.map(test => {
+                try {
+                    const passed = test.test();
+                    return { name: test.name, passed: passed };
+                } catch (error) {
+                    return { name: test.name, passed: false, error: error.message };
+                }
+            });
+        }
+        
+        function displayResults(containerId, results) {
+            const container = document.getElementById(containerId);
+            results.forEach(result => {
+                const div = document.createElement('div');
+                div.className = `test-result ${result.passed ? 'pass' : 'fail'}`;
+                div.innerHTML = `
+                    <strong>${result.name}:</strong> 
+                    ${result.passed ? '✅ PASS' : '❌ FAIL'}
+                    ${result.error ? `<br><small>Error: ${result.error}</small>` : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function showSampleJobs() {
+            try {
+                const jobSystem = new JobSystem(mockGameStateManager, mockPlayer, mockUIRenderer);
+                const availableJobs = jobSystem.getAvailableJobs().slice(0, 3); // Show first 3 jobs
+                
+                const container = document.getElementById('sampleJobs');
+                container.innerHTML = '<div class="jobs-grid">' + 
+                    availableJobs.map(job => jobSystem.renderJobCard(job)).join('') +
+                    '</div>';
+            } catch (error) {
+                document.getElementById('sampleJobs').innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Run all tests when page loads
+        window.onload = function() {
+            console.log("🧪 Running JobSystem tests...");
+            
+            const moduleResults = runModuleTests();
+            displayResults('moduleTests', moduleResults);
+            
+            const dataResults = runDataTests();  
+            displayResults('dataTests', dataResults);
+            
+            const integrationResults = runIntegrationTests();
+            displayResults('integrationTests', integrationResults);
+            
+            showSampleJobs();
+            
+            const totalTests = moduleResults.length + dataResults.length + integrationResults.length;
+            const passedTests = [...moduleResults, ...dataResults, ...integrationResults]
+                .filter(r => r.passed).length;
+            
+            console.log(`✅ Tests completed: ${passedTests}/${totalTests} passed`);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+/* === CAREER SYSTEM STYLES === */
+
+.career-tab-btn, .training-tab-btn, .filter-btn {
+  background: #f8f9fa;
+  border: 2px solid #dee2e6;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.career-tab-btn.active, .training-tab-btn.active, .filter-btn.active {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.career-tab-btn:hover, .training-tab-btn:hover, .filter-btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.career-tab-btn.active:hover, .training-tab-btn.active:hover, .filter-btn.active:hover {
+  background: #0056b3;
+}
+
+/* Job Grid Layout */
+.jobs-grid, .training-grid, .education-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Job Cards */
+.job-card, .training-card, .education-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.job-card:hover, .training-card:hover, .education-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.job-card.disabled, .training-card.disabled, .education-card.disabled {
+  opacity: 0.6;
+  background: #f8f9fa;
+}
+
+.job-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.job-header h3 {
+  margin: 0;
+  color: #333;
+  font-size: 18px;
+}
+
+.job-level {
+  background: #28a745;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.job-description {
+  color: #666;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+
+.job-info, .training-info, .education-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.skill-requirements, .requirements-warning {
+  background: #f8f9fa;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.requirements-warning {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+}
+
+.requirement-icon {
+  margin-right: 5px;
+}
+
+/* Job Action Buttons */
+.job-apply-btn, .training-start-btn, .education-start-btn, .learning-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.job-apply-btn:hover, .training-start-btn:hover, .education-start-btn:hover, .learning-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+}
+
+.job-apply-btn:disabled, .training-start-btn:disabled, .education-start-btn:disabled, .learning-btn:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-disabled {
+  background: #6c757d !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Job Execution Interface */
+.job-execution {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.job-progress-container, .learning-progress-container {
+  margin-bottom: 30px;
+}
+
+.progress-bar {
+  background: #e9ecef;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #28a745, #20c997);
+  height: 100%;
+  transition: width 0.5s ease;
+  border-radius: 10px;
+}
+
+.progress-text {
+  text-align: center;
+  font-weight: 600;
+  color: #495057;
+}
+
+/* Job Stages */
+.job-stages {
+  margin-bottom: 30px;
+}
+
+.job-stage {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-left: 4px solid #007bff;
+}
+
+.stage-challenge {
+  color: #495057;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+.stage-options {
+  display: grid;
+  gap: 10px;
+}
+
+.stage-option-btn {
+  background: white;
+  border: 2px solid #dee2e6;
+  padding: 15px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.stage-option-btn:hover {
+  background: #e3f2fd;
+  border-color: #2196f3;
+}
+
+.stage-option-btn:disabled {
+  background: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+.stage-result {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+.stage-outcome.success {
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  color: #155724;
+}
+
+.stage-outcome.struggle {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+}
+
+/* Job Completion */
+.job-completion {
+  text-align: center;
+  padding: 30px;
+}
+
+.performance-summary {
+  margin-bottom: 25px;
+}
+
+.performance-bar {
+  background: #e9ecef;
+  height: 30px;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+  margin: 15px 0;
+}
+
+.performance-fill {
+  background: linear-gradient(90deg, #dc3545, #ffc107, #28a745);
+  height: 100%;
+  transition: width 1s ease;
+}
+
+.performance-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+}
+
+.job-rewards {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.reward-item {
+  margin-bottom: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.reward-item:last-child {
+  border-bottom: none;
+}
+
+.supervisor-feedback {
+  background: #e3f2fd;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+  border-left: 4px solid #2196f3;
+}
+
+/* Career Statistics */
+.career-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.stat-card h3 {
+  margin: 0 0 10px 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #333;
+}
+
+/* Skills System */
+.skills-overview {
+  margin-bottom: 30px;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.skill-item {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.skill-name {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.skill-level {
+  float: right;
+  color: #007bff;
+  font-weight: bold;
+}
+
+.skill-bar {
+  background: #e9ecef;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.skill-fill {
+  background: linear-gradient(90deg, #007bff, #28a745);
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.skill-fill.romance {
+  background: linear-gradient(90deg, #ff6b6b, #ff8e53);
+}
+
+.skill-badge {
+  background: #007bff;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Learning System */
+.learning-card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.learning-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.learning-card.disabled {
+  opacity: 0.6;
+  background: #f8f9fa;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.card-header h4 {
+  margin: 0;
+  color: #333;
+  font-size: 16px;
+}
+
+.card-description {
+  color: #666;
+  margin-bottom: 15px;
+  line-height: 1.4;
+}
+
+.learning-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-icon {
+  font-size: 16px;
+}
+
+.learning-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+/* Education Categories */
+.education-section {
+  margin-bottom: 30px;
+}
+
+.education-tabs, .learning-subcategories {
+  margin-bottom: 20px;
+}
+
+.education-tab-btn, .subcategory-btn {
+  background: #f8f9fa;
+  border: 2px solid #dee2e6;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.education-tab-btn.active, .subcategory-btn.active {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.education-tab-btn:hover, .subcategory-btn:hover {
+  background: #e9ecef;
+  border-color: #adb5bd;
+}
+
+.subcategory-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.learning-category h4 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.learning-category p {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+/* Progress Tracking */
+.progress-tab-btn {
+  background: #f8f9fa;
+  border: 2px solid #dee2e6;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.progress-tab-btn.active {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.skills-section .skill-category {
+  margin-bottom: 25px;
+}
+
+.skills-section .skill-category h4 {
+  color: #333;
+  margin-bottom: 15px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+/* Button Styles */
+.btn-primary {
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 5px;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 5px;
+}
+
+.btn-primary:hover, .btn-secondary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Training Progress */
+.training-progress, .learning-progress {
+  text-align: center;
+  padding: 30px;
+}
+
+.training-events, .learning-events {
+  text-align: left;
+  margin: 20px 0;
+}
+
+.training-event, .learning-event {
+  background: white;
+  padding: 10px 15px;
+  margin: 5px 0;
+  border-radius: 6px;
+  border-left: 3px solid #28a745;
+  animation: slideIn 0.5s ease;
+}
+
+.training-complete, .learning-complete {
+  background: #d4edda;
+  border: 2px solid #28a745;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+/* Animations */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .jobs-grid, .training-grid, .education-grid, .learning-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .career-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .job-info, .training-info, .education-info, .learning-stats {
+    grid-template-columns: 1fr;
+  }
+}

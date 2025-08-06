@@ -4,11 +4,14 @@
  */
 
 class JobSystem {
-  constructor(gameStateManager, player, careerSystem, learningSystem) {
+  constructor(gameStateManager, player, uiRenderer) {
     this.gameStateManager = gameStateManager;
     this.player = player;
-    this.careerSystem = careerSystem;
-    this.learningSystem = learningSystem;
+    this.uiRenderer = uiRenderer;
+    
+    // Initialize data systems
+    this.careerSystem = window.CareerData;
+    this.learningSystem = window.LearningData;
     
     this.currentJob = null;
     this.trainingInProgress = false;
@@ -469,10 +472,10 @@ class JobSystem {
         contentDiv.innerHTML = this.renderEducationSection();
         break;
       case 'history':
-        contentDiv.innerHTML = this.renderHistorySection();
+        contentDiv.innerHTML = this.renderWorkHistory();
         break;
       case 'achievements':
-        contentDiv.innerHTML = this.renderAchievementsSection();
+        contentDiv.innerHTML = this.renderAchievements();
         break;
     }
   }
@@ -549,28 +552,18 @@ class JobSystem {
         Make it realistic and relevant to the job. Include details about the task, environment, or challenge.
       `;
       
-      // Show loading with cycling messages
-      if (window.showLoadingCycling) {
-        showLoadingCycling([
-          "Starting your workday...",
-          "Meeting your supervisor...", 
-          "Getting briefed on tasks...",
-          "Setting up your workspace..."
-        ], 2000);
-      }
+      window.showLoadingCycling([
+        "Starting your workday...",
+        "Meeting your supervisor...", 
+        "Getting briefed on tasks...",
+        "Setting up your workspace..."
+      ], 2000);
       
-      if (window.generateText) {
-        scenario = await generateText(scenarioPrompt);
-      }
-      
-      if (window.hideLoading) {
-        hideLoading();
-      }
+      scenario = await window.generateText(scenarioPrompt);
+      window.hideLoading();
     } catch (error) {
       scenario = `You arrive at ${job.workplace} for your ${job.title} position. Your supervisor briefs you on today's tasks and expectations.`;
-      if (window.hideLoading) {
-        hideLoading();
-      }
+      window.hideLoading();
     }
     
     const jobHtml = `
@@ -616,13 +609,316 @@ class JobSystem {
    * Execute/perform a job
    */
   async executeJob(jobId) {
-    // This would integrate with the existing executeJob function
-    // For now, delegate to the global function if it exists
-    if (window.executeJob) {
-      return window.executeJob(jobId);
+    const job = Object.values(this.careerSystem.jobCategories)
+      .flatMap(cat => cat.jobs)
+      .find(j => j.id === jobId);
+    
+    if (!job) return;
+    
+    // Deduct energy upfront
+    this.player.energy -= job.energyCost;
+    
+    // Job consists of multiple work stages
+    const stages = [
+      { name: "Setup & Preparation", weight: 0.2 },
+      { name: "Main Work Tasks", weight: 0.5 },
+      { name: "Quality Check & Completion", weight: 0.3 }
+    ];
+    
+    let overallPerformance = 0;
+    let stageResults = [];
+    
+    // Show job execution interface
+    const executionHtml = `
+      <div class="job-execution">
+        <h2>🚀 Working: ${job.title}</h2>
+        
+        <div class="job-progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="jobProgress" style="width: 0%"></div>
+          </div>
+          <div class="progress-text" id="progressText">Preparing to work...</div>
+        </div>
+        
+        <div id="jobStages" class="job-stages"></div>
+        <div id="jobResults" class="job-results" style="display:none;"></div>
+      </div>
+    `;
+    
+    document.getElementById('mainContainer').innerHTML = executionHtml;
+    
+    // Execute each stage
+    for (let i = 0; i < stages.length; i++) {
+      const stage = stages[i];
+      const stageResult = await this.executeJobStage(job, stage, i + 1, stages.length);
+      stageResults.push(stageResult);
+      overallPerformance += stageResult.performance * stage.weight;
     }
     
-    console.warn('executeJob function not found - implement job execution logic');
+    // Complete the job
+    await this.completeNewJob(job, overallPerformance, stageResults);
+  }
+  
+  /**
+   * Execute a single job stage
+   */
+  async executeJobStage(job, stage, stageNum, totalStages) {
+    const progressText = document.getElementById('progressText');
+    const jobStages = document.getElementById('jobStages');
+    const progressBar = document.getElementById('jobProgress');
+    
+    if (progressText) {
+      progressText.textContent = `Stage ${stageNum}/${totalStages}: ${stage.name}`;
+    }
+    if (progressBar) {
+      progressBar.style.width = ((stageNum - 1) / totalStages * 100) + '%';
+    }
+    
+    // Generate stage-specific challenge
+    let challenge = "";
+    let options = [];
+    
+    try {
+      const challengePrompt = `
+        Create a work challenge for a ${job.title} during the "${stage.name}" phase.
+        Job context: ${job.description}
+        
+        Describe a specific situation or decision the worker faces (1-2 sentences).
+        Then provide exactly 3 response options, each testing different skills.
+        
+        Format as:
+        SITUATION: [description]
+        OPTION1: [skill-based choice]
+        OPTION2: [different skill-based choice] 
+        OPTION3: [third skill-based choice]
+      `;
+      
+      const challengeText = await window.generateText(challengePrompt);
+      const lines = challengeText.split('\n').filter(line => line.trim());
+      
+      challenge = lines.find(line => line.startsWith('SITUATION:'))?.replace('SITUATION:', '').trim() || 
+                 "You encounter a work challenge that requires careful decision making.";
+      
+      options = lines.filter(line => line.match(/^OPTION\d:/))
+                    .map(line => line.replace(/^OPTION\d:/, '').trim())
+                    .slice(0, 3);
+      
+      if (options.length < 3) {
+        options = [
+          "Use your technical skills to solve the problem systematically",
+          "Collaborate with colleagues to find the best solution", 
+          "Apply creative thinking to find an innovative approach"
+        ];
+      }
+      
+    } catch (error) {
+      challenge = "You encounter a work challenge that requires careful decision making.";
+      options = [
+        "Use your technical skills to solve the problem systematically",
+        "Collaborate with colleagues to find the best solution",
+        "Apply creative thinking to find an innovative approach"
+      ];
+    }
+    
+    // Create stage interface
+    const stageDiv = document.createElement('div');
+    stageDiv.className = 'job-stage';
+    stageDiv.innerHTML = `
+      <h3>Stage ${stageNum}: ${stage.name}</h3>
+      <p class="stage-challenge">${challenge}</p>
+      
+      <div class="stage-options">
+        ${options.map((option, index) => 
+          `<button onclick="jobSystem.selectStageOption(${stageNum}, ${index})" class="stage-option-btn">
+            ${String.fromCharCode(65 + index)}. ${option}
+          </button>`
+        ).join('')}
+      </div>
+      
+      <div id="stageResult${stageNum}" class="stage-result" style="display:none;"></div>
+    `;
+    
+    jobStages.appendChild(stageDiv);
+    
+    // Wait for player choice
+    return new Promise((resolve) => {
+      window.currentStageResolve = resolve;
+      window.currentStageData = { job, stage, stageNum, options };
+    });
+  }
+  
+  /**
+   * Handle stage option selection
+   */
+  selectStageOption(stageNum, optionIndex) {
+    if (!window.currentStageResolve || !window.currentStageData) return;
+    
+    const { job, stage, options } = window.currentStageData;
+    const selectedOption = options[optionIndex];
+    
+    // Calculate performance based on player skills and choice
+    let performance = Math.random() * 0.4 + 0.3; // Base 30-70%
+    
+    // Add skill bonuses
+    const relevantSkills = Object.keys(job.skillReqs);
+    relevantSkills.forEach(skill => {
+      const skillLevel = this.player.skills[skill] || 1;
+      performance += (skillLevel / 10) * 0.15; // Up to 15% bonus per skill
+    });
+    
+    // Option-specific bonuses (simulate different approaches)
+    if (optionIndex === 0) performance += 0.1; // Technical approach
+    if (optionIndex === 1) performance += 0.05; // Collaborative approach  
+    if (optionIndex === 2) performance += 0.08; // Creative approach
+    
+    performance = Math.min(1, performance); // Cap at 100%
+    
+    // Show result
+    const resultDiv = document.getElementById(`stageResult${stageNum}`);
+    const isSuccess = performance > 0.6;
+    
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = `
+      <div class="stage-outcome ${isSuccess ? 'success' : 'struggle'}">
+        <strong>${isSuccess ? '✅ Good work!' : '⚠️ Challenging, but manageable'}</strong>
+        <p>You chose: ${selectedOption}</p>
+        <p>Performance: ${Math.round(performance * 100)}%</p>
+      </div>
+    `;
+    
+    // Disable buttons
+    document.querySelectorAll('.stage-option-btn').forEach(btn => btn.disabled = true);
+    
+    // Resolve the promise after a short delay
+    setTimeout(() => {
+      window.currentStageResolve({
+        choice: optionIndex,
+        option: selectedOption,
+        performance: performance
+      });
+      window.currentStageResolve = null;
+      window.currentStageData = null;
+    }, 1500);
+  }
+  
+  /**
+   * Complete the job and show results
+   */
+  async completeNewJob(job, overallPerformance, stageResults) {
+    const progressBar = document.getElementById('jobProgress');
+    const progressText = document.getElementById('progressText');
+    const jobResults = document.getElementById('jobResults');
+    
+    if (progressBar) {
+      progressBar.style.width = '100%';
+    }
+    if (progressText) {
+      progressText.textContent = 'Job completed! Calculating results...';
+    }
+    
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    // Calculate payment based on performance
+    const basePayment = job.payRange[0];
+    const bonusPayment = (job.payRange[1] - job.payRange[0]) * overallPerformance;
+    const totalPayment = Math.round(basePayment + bonusPayment);
+    
+    // Calculate skill gains
+    const skillGains = {};
+    Object.keys(job.skillReqs).forEach(skill => {
+      const baseGain = 0.1;
+      const performanceBonus = overallPerformance * 0.2;
+      skillGains[skill] = baseGain + performanceBonus;
+      this.player.skills[skill] = Math.min(10, this.player.skills[skill] + skillGains[skill]);
+    });
+    
+    // Update career stats
+    this.player.money += totalPayment;
+    this.player.career.experience += Math.round(overallPerformance * 10);
+    this.player.career.reputation = Math.min(100, this.player.career.reputation + Math.round(overallPerformance * 5));
+    
+    // Add to work history
+    this.player.career.workHistory.push({
+      jobId: job.id,
+      jobTitle: job.title,
+      performance: overallPerformance,
+      payment: totalPayment,
+      date: this.player.day,
+      completed: true
+    });
+    
+    // Generate AI feedback
+    let feedback = "";
+    try {
+      const feedbackPrompt = `
+        Generate feedback for a ${job.title} who just completed work with ${Math.round(overallPerformance * 100)}% performance.
+        
+        Job: ${job.description}
+        Performance level: ${overallPerformance > 0.8 ? 'Excellent' : overallPerformance > 0.6 ? 'Good' : overallPerformance > 0.4 ? 'Average' : 'Below Average'}
+        
+        Write 2-3 sentences of realistic workplace feedback from a supervisor or client.
+        Be specific about what went well or what could improve.
+      `;
+      
+      feedback = await window.generateText(feedbackPrompt);
+    } catch (error) {
+      feedback = overallPerformance > 0.7 ? 
+        "Great work today! Your efficiency and attention to detail really showed." :
+        "Thanks for your effort. There's always room for improvement in future tasks.";
+    }
+    
+    // Show results
+    jobResults.style.display = 'block';
+    jobResults.innerHTML = `
+      <div class="job-completion">
+        <h2>${overallPerformance > 0.7 ? '🌟' : overallPerformance > 0.5 ? '👍' : '💪'} Job Complete!</h2>
+        
+        <div class="performance-summary">
+          <h3>Performance Summary</h3>
+          <div class="performance-bar">
+            <div class="performance-fill" style="width: ${overallPerformance * 100}%"></div>
+            <span class="performance-text">${Math.round(overallPerformance * 100)}%</span>
+          </div>
+        </div>
+        
+        <div class="job-rewards">
+          <div class="reward-item">
+            <strong>💰 Payment:</strong> $${totalPayment}
+          </div>
+          <div class="reward-item">
+            <strong>📈 Experience:</strong> +${Math.round(overallPerformance * 10)}
+          </div>
+          <div class="reward-item">
+            <strong>⭐ Reputation:</strong> +${Math.round(overallPerformance * 5)}
+          </div>
+          <div class="reward-item">
+            <strong>🎯 Skills:</strong> ${Object.entries(skillGains)
+              .map(([skill, gain]) => `${skill} +${gain.toFixed(1)}`)
+              .join(', ')}
+          </div>
+        </div>
+        
+        <div class="supervisor-feedback">
+          <h4>📝 Supervisor Feedback</h4>
+          <p>"${feedback}"</p>
+        </div>
+        
+        <div class="job-completion-actions">
+          <button onclick="jobSystem.renderCareerCenter()" class="btn-primary">
+            🏢 Back to Career Center
+          </button>
+          <button onclick="jobSystem.startNewJob('${job.id}')" class="btn-secondary">
+            🔄 Work This Job Again
+          </button>
+        </div>
+      </div>
+    `;
+    
+    // Advance time properly using the new helper function
+    window.advanceTimeByHours(job.duration);
+    
+    // Clear current job
+    this.player.career.currentJob = null;
   }
   
   // === LEARNING ACTIVITIES ===
@@ -649,16 +945,12 @@ class JobSystem {
     
     // Check if player can afford and has energy
     if (this.player.money < activity.cost) {
-      if (window.showMessage) {
-        showMessage("You don't have enough money for this activity.");
-      }
+      alert("You don't have enough money for this activity!");
       return;
     }
     
     if (this.player.energy < activity.energyCost) {
-      if (window.showMessage) {
-        showMessage("You don't have enough energy for this activity.");
-      }
+      alert("You don't have enough energy for this activity!");
       return;
     }
     
@@ -725,25 +1017,21 @@ class JobSystem {
     this.player.skills[activity.skillTarget] = Math.min(10, this.player.skills[activity.skillTarget] + activity.skillGain);
     
     // Show completion
-    if (eventsContainer) {
-      eventsContainer.innerHTML += `
-        <div class="learning-complete">
-          <h3>🎉 Learning Complete!</h3>
-          <p>Your <strong>${activity.skillTarget}</strong> skill improved by <strong>+${activity.skillGain}</strong>!</p>
-          <p>Current level: <strong>${this.player.skills[activity.skillTarget].toFixed(1)}/10</strong></p>
-          
-          <div class="completion-buttons">
-            <button onclick="jobSystem.renderEducationTraining()" class="btn-primary">Continue Learning</button>
-            <button onclick="jobSystem.renderCareerCenter()" class="btn-secondary">Back to Career Center</button>
-          </div>
+    eventsContainer.innerHTML += `
+      <div class="learning-complete">
+        <h3>🎉 Learning Complete!</h3>
+        <p>Your <strong>${activity.skillTarget}</strong> skill improved by <strong>+${activity.skillGain}</strong>!</p>
+        <p>Current level: <strong>${this.player.skills[activity.skillTarget].toFixed(1)}/10</strong></p>
+        
+        <div class="completion-buttons">
+          <button onclick="jobSystem.renderEducationTraining()" class="btn-primary">Continue Learning</button>
+          <button onclick="jobSystem.renderCareerCenter()" class="btn-secondary">Back to Career Center</button>
         </div>
-      `;
-    }
+      </div>
+    `;
     
-    // Advance time if time system is available
-    if (window.advanceTimeByHours) {
-      advanceTimeByHours(activity.duration);
-    }
+    // Advance time
+    window.advanceTimeByHours(activity.duration);
   }
   
   // === EDUCATION PROGRESS ===
@@ -794,9 +1082,7 @@ class JobSystem {
         
         // Show completion notification
         setTimeout(() => {
-          if (window.showMessage) {
-            showMessage(`🎉 Congratulations! You've completed ${program.name}!\n\nSkill improvements:\n${Object.entries(program.skillRewards).map(([skill, gain]) => `+${gain} ${skill}`).join('\n')}`);
-          }
+          alert(`🎉 Congratulations! You've completed ${program.name}!\n\nSkill improvements:\n${Object.entries(program.skillRewards).map(([skill, gain]) => `+${gain} ${skill}`).join('\n')}`);
         }, 1000);
       }
     }
@@ -809,21 +1095,19 @@ class JobSystem {
    */
   getGlobalFunctions() {
     return {
-      // Main rendering functions
-      renderCareerCenter: this.renderCareerCenter.bind(this),
-      startNewJob: this.startNewJob.bind(this),
-      executeJob: this.executeJob.bind(this),
-      startLearningActivity: this.startLearningActivity.bind(this),
-      
-      // Filter and navigation
-      filterJobsByCategory: this.filterJobsByCategory.bind(this),
-      showCareerSection: this.showCareerSection.bind(this),
-      showEducationCategory: this.showEducationCategory.bind(this),
-      showQuickLearningType: this.showQuickLearningType.bind(this),
-      showProgressSection: this.showProgressSection.bind(this),
-      
-      // Education progress
-      progressEducationPrograms: this.progressEducationPrograms.bind(this)
+      renderCareerCenter: () => this.renderCareerCenter(),
+      getAvailableJobs: () => this.getAvailableJobs(),
+      filterJobsByCategory: (category) => this.filterJobsByCategory(category),
+      startNewJob: (jobId) => this.startNewJob(jobId),
+      executeJob: (jobId) => this.executeJob(jobId),
+      selectStageOption: (stageNum, optionIndex) => this.selectStageOption(stageNum, optionIndex),
+      startLearningActivity: (activityId, category) => this.startLearningActivity(activityId, category),
+      showCareerSection: (section) => this.showCareerSection(section),
+      showEducationCategory: (category) => this.showEducationCategory(category),
+      showQuickLearningType: (type) => this.showQuickLearningType(type),
+      showProgressSection: (section) => this.showProgressSection(section),
+      renderEducationTraining: () => this.renderEducationTraining(),
+      progressEducationPrograms: () => this.progressEducationPrograms()
     };
   }
 }

@@ -1994,7 +1994,7 @@ Perchance parser should treat this as raw HTML, not as a template.
       box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
     }
     
-    /* === NEW CAREER SYSTEM STYLES === */
+    /* === PC INTERFACE STYLES === */
     
     .career-tab-btn, .training-tab-btn, .filter-btn {
       background: #f8f9fa;
@@ -3307,6 +3307,13 @@ Perchance parser should treat this as raw HTML, not as a template.
     /* === END EDUCATION STYLES === */
     
   </style>
+  
+  <!-- Job System Module Imports -->
+  <link rel="stylesheet" href="src/styles/JobSystem.css">
+  <script src="src/data/CareerData.js"></script>
+  <script src="src/data/LearningData.js"></script>
+  <script src="src/systems/JobSystem.js"></script>
+  
   <!-- Set favicon using plugin -->
   <script>favicon("🏙️")</script>
 </head>
@@ -3821,8 +3828,7 @@ Perchance parser should treat this as raw HTML, not as a template.
       }
     ];
 
-    // Career System - Complete overhaul with job categories, levels, and progression
-    let careerSystem = {
+    // Learning and Study System
       jobCategories: {
         technology: {
           name: "Technology",
@@ -4713,6 +4719,9 @@ Perchance parser should treat this as raw HTML, not as a template.
     let timeMultiplier = 1; // How fast time passes (1 = real time, 60 = 1 minute = 1 hour)
     let isTimePaused = false;
     let timeUpdateInterval = null; // For the time update loop
+    
+    // Job System - Global instance (will be initialized after DOM loads)
+    let jobSystem = null;
     
     // Phone/UI related time variables (declared globally here)
     let currentPhoneTab = '';
@@ -16778,6 +16787,27 @@ Make this person feel real and unique with their own story and personality.`;
           timeMultiplier = 1;
           isTimePaused = false;
           console.log("⚡ Fallback time system initialized");
+        }
+        
+        // Initialize Job System
+        try {
+          console.log("💼 Initializing JobSystem...");
+          updateLoadingProgress(40, "Setting up career system...");
+          
+          // Initialize JobSystem with required dependencies
+          if (typeof JobSystem !== 'undefined') {
+            jobSystem = new JobSystem(gameStateManager, player, window.uiRenderer);
+            
+            // Make job system functions globally accessible
+            const jobSystemFunctions = jobSystem.getGlobalFunctions();
+            Object.assign(window, jobSystemFunctions);
+            
+            console.log("✅ JobSystem initialized successfully");
+          } else {
+            console.warn("⚠️ JobSystem class not found, using fallback");
+          }
+        } catch (jobError) {
+          console.error("❌ Error initializing JobSystem:", jobError);
         }
         
         // Generate initial NPCs (now fast basic generation)
