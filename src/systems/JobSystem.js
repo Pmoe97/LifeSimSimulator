@@ -1088,6 +1088,827 @@ class JobSystem {
     }
   }
   
+  // === LEGACY JOB FUNCTIONS ===
+  
+  /**
+   * Start a simple job (legacy function for compatibility)
+   */
+  async startJob(jobTitle) {
+    await this.renderJob(jobTitle);
+  }
+  
+  /**
+   * Render legacy job interface
+   */
+  async renderJob(jobTitle) {
+    // Find job by title or create a simple job
+    let job = Object.values(this.careerSystem.jobCategories)
+      .flatMap(cat => cat.jobs)
+      .find(j => j.title === jobTitle);
+    
+    if (!job) {
+      // Create a simple default job
+      job = {
+        id: jobTitle.toLowerCase().replace(/\s+/g, '_'),
+        title: jobTitle,
+        description: `Work as a ${jobTitle}`,
+        payRange: [30, 80],
+        energyCost: 25,
+        duration: 4,
+        skillReqs: {},
+        category: 'service'
+      };
+    }
+    
+    const jobDifficulty = Math.random() * 0.3 + 0.4; // 0.4 to 0.7
+    const skillBonus = Math.random() * 0.2 + 0.1; // 0.1 to 0.3
+    
+    const jobHtml = `
+      <div id="jobCtn">
+        <h1>💼 ${jobTitle}</h1>
+        <div id="statsBarCtn" style="display:flex; justify-content:space-between; margin-bottom:20px; padding:15px; background:#f0f0f0; border-radius:10px;">
+          <div><strong>Money:</strong> $${this.player.money}</div>
+          <div><strong>Energy:</strong> ${this.player.energy}/100</div>
+        </div>
+        
+        <div style="background:white; padding:20px; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+          <p style="font-size:18px; margin-bottom:20px;">You're working as a ${jobTitle}. Complete your tasks to earn money and gain experience!</p>
+          
+          <div style="margin:20px 0;">
+            <div style="background:#e9ecef; padding:15px; border-radius:8px; margin-bottom:15px;">
+              <strong>Job Details:</strong><br>
+              💰 Payment: $${job.payRange[0]} - $${job.payRange[1]}<br>
+              ⚡ Energy Cost: ${job.energyCost}<br>
+              ⏱️ Duration: ${job.duration} hours
+            </div>
+            
+            <div id="jobProgress" style="display:none;">
+              <div style="background:#e9ecef; height:20px; border-radius:10px; overflow:hidden; margin:10px 0;">
+                <div id="progressBar" style="background:linear-gradient(90deg, #28a745, #20c997); height:100%; width:0%; transition:width 0.5s ease;"></div>
+              </div>
+              <div id="progressText" style="text-align:center; font-weight:600;"></div>
+            </div>
+            
+            <div style="text-align:center; margin:20px 0;">
+              <button onclick="completeJob('${jobTitle}', ${jobDifficulty}, ${skillBonus})" style="background:linear-gradient(135deg, #28a745 0%, #20c997 100%); color:white; border:none; padding:15px 30px; border-radius:8px; font-size:16px; font-weight:600; cursor:pointer; transition:all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(40, 167, 69, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                Complete Job
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div style="text-align:center; margin-top:20px;">
+          <button onclick="gameStateManager.navigateTo('Home', 'home'); window.uiRenderer.renderHome()" style="background:#6c757d; color:white; border:none; padding:12px 24px; border-radius:8px; cursor:pointer; font-weight:600; transition:all 0.3s ease;" onmouseover="this.style.background='#5a6268'" onmouseout="this.style.background='#6c757d'">
+            🏠 Back to Home
+          </button>
+        </div>
+      </div>
+    `;
+    
+    document.getElementById('mainContainer').innerHTML = jobHtml;
+    this.gameStateManager.navigateTo('Job', 'job');
+  }
+  
+  /**
+   * Complete a legacy job
+   */
+  async completeJob(jobTitle, difficulty, skillBonus) {
+    const progressDiv = document.getElementById('jobProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    
+    if (progressDiv) progressDiv.style.display = 'block';
+    
+    // Simulate work progress
+    for (let i = 0; i <= 100; i += 10) {
+      if (progressBar) progressBar.style.width = i + '%';
+      if (progressText) progressText.textContent = `Working... ${i}%`;
+      await new Promise(resolve => setTimeout(resolve, 200));
+    }
+    
+    // Calculate results
+    const basePayment = Math.floor(Math.random() * 50) + 30;
+    const difficultyBonus = Math.floor(difficulty * 20);
+    const skillBonusAmount = Math.floor(skillBonus * 15);
+    const totalPayment = basePayment + difficultyBonus + skillBonusAmount;
+    
+    // Update player stats
+    this.player.money += totalPayment;
+    this.player.energy = Math.max(0, this.player.energy - 25);
+    
+    // Add experience based on job difficulty
+    const expGain = Math.floor(difficulty * 10) + 5;
+    this.player.career.experience += expGain;
+    
+    // Update reputation slightly
+    this.player.career.reputation = Math.min(100, this.player.career.reputation + 2);
+    
+    // Show completion message
+    if (progressText) {
+      progressText.innerHTML = `
+        <div style="background:#d4edda; border:1px solid #c3e6cb; color:#155724; padding:15px; border-radius:8px; margin:10px 0;">
+          <strong>Job Completed Successfully! 🎉</strong><br>
+          💰 Earned: $${totalPayment}<br>
+          📈 Experience: +${expGain}<br>
+          ⭐ Reputation: +2<br>
+          ⚡ Energy: -25
+        </div>
+        <button onclick="gameStateManager.navigateTo('Home', 'home'); window.uiRenderer.renderHome()" style="background:#28a745; color:white; border:none; padding:12px 24px; border-radius:8px; cursor:pointer; font-weight:600; margin-top:10px;">
+          Continue
+        </button>
+      `;
+    }
+    
+    // Save state
+    if (typeof saveGameState === 'function') {
+      saveGameState();
+    }
+  }
+  
+  /**
+   * Abandon current job
+   */
+  abandonJob() {
+    if (confirm('Are you sure you want to abandon this job? You won\'t receive any payment.')) {
+      this.gameStateManager.navigateTo('Home', 'home');
+      window.uiRenderer.renderHome();
+    }
+  }
+  
+  /**
+   * Get contextual job based on location
+   */
+  getContextualJob(districtId, locationType) {
+    const jobMap = {
+      'downtown': {
+        'office_building': ['programmer_junior', 'accountant_junior', 'paralegal'],
+        'retail_store': ['sales_associate'],
+        'restaurant': ['chef_assistant', 'barista']
+      },
+      'industrial': {
+        'factory': ['mechanic_auto', 'electrician'],
+        'warehouse': ['sales_associate']
+      },
+      'residential': {
+        'house': ['carpenter_apprentice'],
+        'apartment': ['maintenance']
+      }
+    };
+    
+    const districtJobs = jobMap[districtId];
+    if (districtJobs && districtJobs[locationType]) {
+      const availableJobs = districtJobs[locationType];
+      return availableJobs[Math.floor(Math.random() * availableJobs.length)];
+    }
+    
+    // Fallback to random job
+    return this.getRandomJob();
+  }
+  
+  /**
+   * Get random job with optional location filter
+   */
+  getRandomJob(location = null) {
+    const allJobs = Object.values(this.careerSystem.jobCategories)
+      .flatMap(cat => cat.jobs);
+    
+    if (location) {
+      const locationJobs = allJobs.filter(job => 
+        job.workplace && job.workplace.toLowerCase().includes(location.toLowerCase())
+      );
+      if (locationJobs.length > 0) {
+        return locationJobs[Math.floor(Math.random() * locationJobs.length)];
+      }
+    }
+    
+    return allJobs[Math.floor(Math.random() * allJobs.length)];
+  }
+  
+  /**
+   * Render PC jobs section for remote work
+   */
+  renderPCJobsSection() {
+    const availableRemoteJobs = this.getAvailableJobs().filter(job =>
+      job.workType === 'remote' || job.category === 'technology'
+    );
+    
+    if (availableRemoteJobs.length === 0) {
+      return `
+        <div style="text-align:center; padding:40px; color:#666;">
+          <h3>📡 Remote Work Opportunities</h3>
+          <p>No remote jobs are currently available at your skill level.</p>
+          <p>Try improving your programming or business skills to unlock more opportunities!</p>
+        </div>
+      `;
+    }
+    
+    return `
+      <div style="margin-bottom:30px;">
+        <h3>💻 Remote Work Opportunities</h3>
+        <p>Work from home using your PC. These jobs can be done remotely with flexible hours.</p>
+        
+        <div class="jobs-grid">
+          ${availableRemoteJobs.map(job => this.renderJobCard(job)).join('')}
+        </div>
+      </div>
+    `;
+  }
+  
+  // === TRAINING AND EDUCATION SYSTEM ===
+  
+  /**
+   * Start a training activity (legacy function for compatibility)
+   */
+  async startTraining(activityId, category) {
+    let activity;
+    
+    switch(category) {
+      case 'pc':
+        activity = this.learningSystem.pcActivities.find(a => a.id === activityId);
+        break;
+      case 'physical':
+        activity = this.learningSystem.physicalActivities.find(a => a.id === activityId);
+        break;
+      case 'social':
+        activity = this.learningSystem.socialLearning.find(a => a.id === activityId);
+        break;
+    }
+    
+    if (!activity) return;
+    
+    // Check requirements
+    if (this.player.money < activity.cost) {
+      alert(`Not enough money! You need $${activity.cost}.`);
+      return;
+    }
+    
+    if (this.player.energy < activity.energyCost) {
+      alert(`Not enough energy! You need ${activity.energyCost} energy.`);
+      return;
+    }
+    
+    // Deduct costs
+    this.player.money -= activity.cost;
+    this.player.energy -= activity.energyCost;
+    
+    // Show training in progress
+    const trainingHtml = `
+      <div class="training-progress">
+        <h2>📚 ${activity.name}</h2>
+        <p>${activity.description}</p>
+        
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div class="progress-fill" id="trainingProgress" style="width: 0%"></div>
+          </div>
+          <div class="progress-text">Learning in progress...</div>
+        </div>
+        
+        <div id="trainingEvents" class="training-events"></div>
+      </div>
+    `;
+    
+    // Determine which content container to use based on current interface
+    let contentContainer = document.getElementById('careerContent'); // Career Center
+    if (!contentContainer) {
+      contentContainer = document.getElementById('pcContent'); // PC Interface
+    }
+    if (!contentContainer) {
+      contentContainer = document.getElementById('mainContainer'); // Fallback to main container
+    }
+    
+    contentContainer.innerHTML = trainingHtml;
+    
+    // Simulate training progress
+    await this.simulateTraining(activity);
+  }
+  
+  /**
+   * Simulate training with events and progress
+   */
+  async simulateTraining(activity) {
+    const events = [
+      "Getting started with the basics...",
+      "Diving deeper into the material...",
+      "Practicing new techniques...",
+      "Applying what you've learned...",
+      "Mastering advanced concepts...",
+      "Completing final exercises..."
+    ];
+    
+    const progressBar = document.getElementById('trainingProgress');
+    const eventsContainer = document.getElementById('trainingEvents');
+    
+    for (let i = 0; i < events.length; i++) {
+      const progress = ((i + 1) / events.length) * 100;
+      if (progressBar) {
+        progressBar.style.width = progress + '%';
+      }
+      
+      const eventDiv = document.createElement('div');
+      eventDiv.className = 'training-event';
+      eventDiv.textContent = events[i];
+      if (eventsContainer) {
+        eventsContainer.appendChild(eventDiv);
+      }
+      
+      await new Promise(resolve => setTimeout(resolve, 800));
+    }
+    
+    // Apply skill improvements
+    const currentSkill = this.player.skills[activity.skillTarget] || 0;
+    const skillGain = activity.skillGain;
+    this.player.skills[activity.skillTarget] = Math.min(10, currentSkill + skillGain);
+    
+    // Show completion message
+    const completionHtml = `
+      <div class="training-complete">
+        <h2>🎉 Training Complete!</h2>
+        <p>You've successfully completed <strong>${activity.name}</strong>!</p>
+        
+        <div style="background:#d4edda; border:1px solid #c3e6cb; color:#155724; padding:15px; border-radius:8px; margin:15px 0;">
+          <strong>Results:</strong><br>
+          🎯 ${activity.skillTarget.charAt(0).toUpperCase() + activity.skillTarget.slice(1)} skill improved by ${skillGain}!<br>
+          💰 Cost: $${activity.cost}<br>
+          ⚡ Energy used: ${activity.energyCost}<br>
+          ⏱️ Duration: ${activity.duration} hours
+        </div>
+        
+        <button onclick="jobSystem.renderCareerCenter()" class="btn-secondary">Back to Career Center</button>
+      </div>
+    `;
+    
+    const contentContainer = document.getElementById('careerContent') || 
+                           document.getElementById('pcContent') || 
+                           document.getElementById('mainContainer');
+    
+    if (contentContainer) {
+      contentContainer.innerHTML = completionHtml;
+    }
+    
+    // Save progress
+    if (typeof saveGameState === 'function') {
+      saveGameState();
+    }
+  }
+  
+  /**
+   * Show training category (alias for education categories)
+   */
+  showTrainingCategory(category) {
+    this.showEducationCategory(category);
+  }
+  
+  /**
+   * Render social training options
+   */
+  renderSocialTraining() {
+    return `
+      <div class="learning-category">
+        <h4>👥 Social Skills & Communication</h4>
+        <p>Improve your interpersonal skills, leadership abilities, and social confidence.</p>
+        
+        <div class="learning-grid">
+          ${this.learningSystem.socialLearning.map(activity => this.renderLearningCard(activity, 'social')).join('')}
+        </div>
+      </div>
+    `;
+  }
+  
+  /**
+   * Render education center
+   */
+  renderEducationCenter() {
+    const enrolledPrograms = this.player.career.enrolledPrograms || [];
+    const completedPrograms = this.player.career.completedPrograms || [];
+    
+    return `
+      <div class="education-center">
+        <h2>🎓 Education Center</h2>
+        <p>Pursue formal education to unlock better career opportunities and develop advanced skills.</p>
+        
+        ${enrolledPrograms.length > 0 ? `
+          <div class="enrolled-programs">
+            <h3>📚 Current Enrollment</h3>
+            ${enrolledPrograms.map(program => `
+              <div class="education-card">
+                <h4>${program.name}</h4>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${(program.progress / program.duration) * 100}%"></div>
+                </div>
+                <p>Progress: ${program.progress}/${program.duration} days</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        
+        <div class="available-education">
+          <h3>📖 Available Programs</h3>
+          <div class="education-grid">
+            ${this.careerSystem.educationOptions.map(course => this.renderEducationCard(course)).join('')}
+          </div>
+        </div>
+        
+        ${completedPrograms.length > 0 ? `
+          <div class="completed-programs">
+            <h3>🏆 Completed Programs</h3>
+            ${completedPrograms.map(program => `
+              <div class="education-card completed">
+                <h4>${program.name}</h4>
+                <p>Completed on Day ${program.completionDate}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+  
+  /**
+   * Render education card
+   */
+  renderEducationCard(course) {
+    const canAfford = this.player.money >= course.cost;
+    const meetsReqs = Object.entries(course.requirements || {}).every(([skill, level]) => 
+      (this.player.skills[skill] || 0) >= level
+    );
+    const enrolled = (this.player.career.enrolledPrograms || []).some(p => p.id === course.id);
+    const completed = (this.player.career.completedPrograms || []).some(p => p.id === course.id);
+    
+    return `
+      <div class="education-card ${(!canAfford || !meetsReqs || enrolled || completed) ? 'disabled' : ''}">
+        <div class="card-header">
+          <h4>${course.name}</h4>
+          <span class="duration-badge">${course.duration} days</span>
+        </div>
+        
+        <p class="card-description">${course.description}</p>
+        
+        <div class="course-info">
+          <div><strong>💰 Cost:</strong> $${course.cost}</div>
+          <div><strong>⏱️ Duration:</strong> ${course.duration} days</div>
+          <div><strong>🎯 Skills:</strong> ${Object.entries(course.skillGains).map(([skill, gain]) => `${skill} +${gain}`).join(', ')}</div>
+        </div>
+        
+        ${Object.keys(course.requirements || {}).length > 0 ? `
+          <div class="requirements">
+            <strong>Requirements:</strong> ${Object.entries(course.requirements).map(([skill, level]) => 
+              `${skill} ${level} ${(this.player.skills[skill] || 0) >= level ? '✅' : '❌'}`
+            ).join(', ')}
+          </div>
+        ` : ''}
+        
+        ${enrolled ? `
+          <button class="education-start-btn btn-disabled" disabled>
+            📚 Currently Enrolled
+          </button>
+        ` : completed ? `
+          <button class="education-start-btn btn-disabled" disabled>
+            🏆 Completed
+          </button>
+        ` : `
+          <button onclick="jobSystem.startEducation('${course.id}')" 
+                  class="education-start-btn ${(!canAfford || !meetsReqs) ? 'btn-disabled' : ''}" 
+                  ${(!canAfford || !meetsReqs) ? 'disabled' : ''}>
+            ${!canAfford ? '💰 Need More Money' : !meetsReqs ? '📚 Need Requirements' : '🎓 Enroll Now'}
+          </button>
+        `}
+      </div>
+    `;
+  }
+  
+  /**
+   * Start education program
+   */
+  startEducation(courseId) {
+    const course = this.careerSystem.educationOptions.find(c => c.id === courseId);
+    if (!course) return;
+    
+    // Check requirements
+    if (this.player.money < course.cost) {
+      alert(`Not enough money! You need $${course.cost}.`);
+      return;
+    }
+    
+    const unmetReqs = Object.entries(course.requirements || {}).filter(([skill, level]) => 
+      (this.player.skills[skill] || 0) < level
+    );
+    
+    if (unmetReqs.length > 0) {
+      alert(`You don't meet the requirements:\n${unmetReqs.map(([skill, level]) => `${skill}: ${level}`).join('\n')}`);
+      return;
+    }
+    
+    // Already enrolled check
+    if ((this.player.career.enrolledPrograms || []).some(p => p.id === courseId)) {
+      alert('You are already enrolled in this program!');
+      return;
+    }
+    
+    // Deduct cost and enroll
+    this.player.money -= course.cost;
+    
+    if (!this.player.career.enrolledPrograms) {
+      this.player.career.enrolledPrograms = [];
+    }
+    
+    this.player.career.enrolledPrograms.push({
+      ...course,
+      progress: 0,
+      enrollmentDate: this.player.day
+    });
+    
+    alert(`🎉 Successfully enrolled in ${course.name}!\n\nThe program will take ${course.duration} days to complete.`);
+    
+    // Refresh the education center
+    this.showCareerSection('education');
+    
+    // Save progress
+    if (typeof saveGameState === 'function') {
+      saveGameState();
+    }
+  }
+
+  // === SKILL MANAGEMENT ===
+  
+  /**
+   * Render skills interface
+   */
+  renderSkills() {
+    const skillCategories = {
+      'Core Skills': ['programming', 'mathematics', 'writing', 'social'],
+      'Creative Skills': ['art', 'music', 'design', 'photography'],
+      'Physical Skills': ['fitness', 'cooking', 'driving', 'carpentry'],
+      'Professional Skills': ['business', 'leadership', 'teaching', 'law'],
+      'Technical Skills': ['cybersecurity', 'electronics', 'mechanics'],
+      'Personal Skills': ['romance', 'charisma', 'confidence']
+    };
+    
+    let skillsHtml = `
+      <div id="skillsCtn">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h1>🎯 Skills</h1>
+          <button onclick="gameStateManager.navigateTo('Home', 'home'); window.uiRenderer.renderHome()" class="btn-secondary">
+            🏠 Back to Home
+          </button>
+        </div>
+        
+        <div id="statsBarCtn" style="display:flex; justify-content:space-between; margin-bottom:20px; padding:15px; background:#f0f0f0; border-radius:10px;">
+          <div><strong>Skill Points:</strong> ${this.player.skillPoints || 0}</div>
+          <div><strong>Total Level:</strong> ${Object.values(this.player.skills).reduce((a, b) => a + b, 0)}</div>
+        </div>
+        
+        <div class="skills-overview">
+    `;
+    
+    Object.entries(skillCategories).forEach(([category, skills]) => {
+      skillsHtml += `
+        <div class="skill-category">
+          <h3>${category}</h3>
+          <div class="skills-grid">
+      `;
+      
+      skills.forEach(skill => {
+        const level = this.player.skills[skill] || 0;
+        const rank = this.getSkillRank(level);
+        const percentage = (level / 10) * 100;
+        
+        skillsHtml += `
+          <div class="skill-item">
+            <div class="skill-header">
+              <span class="skill-name">${skill.charAt(0).toUpperCase() + skill.slice(1)}</span>
+              <span class="skill-level">${level.toFixed(1)}/10</span>
+            </div>
+            <div class="skill-bar">
+              <div class="skill-fill" style="width: ${percentage}%"></div>
+            </div>
+            <div class="skill-rank">${rank}</div>
+          </div>
+        `;
+      });
+      
+      skillsHtml += `
+          </div>
+        </div>
+      `;
+    });
+    
+    skillsHtml += `
+        </div>
+      </div>
+    `;
+    
+    document.getElementById('mainContainer').innerHTML = skillsHtml;
+    this.gameStateManager.navigateTo('Skills', 'skills');
+  }
+  
+  /**
+   * Show skills interface (alias for compatibility)
+   */
+  showSkills() {
+    this.renderSkills();
+  }
+  
+  /**
+   * Get skill rank based on level
+   */
+  getSkillRank(level) {
+    if (level >= 9) return '🏆 Master';
+    if (level >= 8) return '⭐ Expert';
+    if (level >= 7) return '🥇 Advanced';
+    if (level >= 6) return '🥈 Proficient';
+    if (level >= 5) return '🥉 Intermediate';
+    if (level >= 4) return '📚 Competent';
+    if (level >= 3) return '📖 Learning';
+    if (level >= 2) return '📝 Beginner';
+    if (level >= 1) return '🌱 Novice';
+    return '❓ Untrained';
+  }
+  
+  /**
+   * Increase skill level
+   */
+  increaseSkill(skillName) {
+    if (this.player.skillPoints > 0 && this.player.skills[skillName] < 10) {
+      this.player.skills[skillName] += 0.1;
+      this.player.skillPoints -= 1;
+      this.updateSkillUI(skillName);
+      
+      if (typeof saveGameState === 'function') {
+        saveGameState();
+      }
+    }
+  }
+  
+  /**
+   * Decrease skill level
+   */
+  decreaseSkill(skillName) {
+    if (this.player.skills[skillName] > 0) {
+      this.player.skills[skillName] -= 0.1;
+      this.player.skillPoints += 1;
+      this.updateSkillUI(skillName);
+      
+      if (typeof saveGameState === 'function') {
+        saveGameState();
+      }
+    }
+  }
+  
+  /**
+   * Update skill UI elements
+   */
+  updateSkillUI(skillName) {
+    const level = this.player.skills[skillName] || 0;
+    const percentage = (level / 10) * 100;
+    
+    // Update skill bar if it exists
+    const skillBar = document.querySelector(`[data-skill="${skillName}"] .skill-fill`);
+    if (skillBar) {
+      skillBar.style.width = percentage + '%';
+    }
+    
+    // Update skill level display
+    const skillLevel = document.querySelector(`[data-skill="${skillName}"] .skill-level`);
+    if (skillLevel) {
+      skillLevel.textContent = level.toFixed(1) + '/10';
+    }
+    
+    // Update skill points display
+    const skillPointsDisplay = document.getElementById('skillPointsDisplay');
+    if (skillPointsDisplay) {
+      skillPointsDisplay.textContent = this.player.skillPoints || 0;
+    }
+  }
+  
+  // === CHARACTER CREATION ===
+  
+  /**
+   * Go to skills step in character creation
+   */
+  goToSkillsStep() {
+    // Save background & personality
+    this.player.background = document.getElementById('characterBackground')?.value;
+    
+    // Ensure the character creation container exists
+    if (!document.getElementById('characterCreationContainer')) {
+      if (window.startCharacterCreation) {
+        window.startCharacterCreation();
+      }
+      return;
+    }
+    
+    // Save traits
+    this.player.traits = [];
+    document.querySelectorAll('.trait-option.selected').forEach(trait => {
+      this.player.traits.push(trait.getAttribute('data-trait'));
+    });
+    
+    // Save interests
+    this.player.interests = [];
+    document.querySelectorAll('.interest-option.selected').forEach(interest => {
+      this.player.interests.push(interest.getAttribute('data-interest'));
+    });
+    
+    // Show skills allocation interface (this would typically be handled by UIRenderer)
+    if (window.showSkillsAllocation) {
+      window.showSkillsAllocation();
+    }
+  }
+
+  // === IMAGE GENERATION ===
+  
+  /**
+   * Generate image for job if it doesn't have one
+   */
+  async generateJobImage(job) {
+    if (!job.imageUrl && job.imagePrompt) {
+      try {
+        if (window.showLoading) window.showLoading(`Generating image for ${job.title} job...`);
+        job.imageUrl = await window.generateImage(job.imagePrompt);
+        if (window.hideLoading) window.hideLoading();
+        return job.imageUrl;
+      } catch (error) {
+        console.error(`Failed to generate image for ${job.title}:`, error);
+        if (window.hideLoading) window.hideLoading();
+      }
+    }
+    return job.imageUrl;
+  }
+  
+  /**
+   * Generate job image in the background
+   */
+  async generateJobImageBackground(job) {
+    if (!job) return null;
+    if (!job.imageUrl && job.imagePrompt) {
+      try {
+        console.log(`Generating image for ${job.title} job...`);
+        job.imageUrl = await window.generateImage(job.imagePrompt);
+        console.log(`Image generated for ${job.title} job`);
+        
+        // Refresh the current view if we're looking at this job
+        if (this.gameStateManager.currentGameState === "job") {
+          // Check if we're currently viewing this specific job
+          const currentPage = document.body.innerHTML;
+          if (currentPage.includes(job.title)) {
+            this.renderJob(job.title);
+          }
+        }
+      } catch (error) {
+        console.error(`Failed to generate image for ${job.title}:`, error);
+      }
+    }
+  }
+  
+  /**
+   * Generate NPC background based on job and personality
+   */
+  generateNPCBackground(job, personality) {
+    const backgrounds = {
+      'programmer': [
+        'Graduated from a coding bootcamp and loves solving complex problems',
+        'Self-taught developer who started coding as a hobby',
+        'Computer science graduate working at a tech startup'
+      ],
+      'designer': [
+        'Art school graduate with a passion for visual storytelling',
+        'Freelance designer who loves creating beautiful user experiences',
+        'Former fine artist who transitioned into digital design'
+      ],
+      'chef': [
+        'Culinary school graduate who worked in several restaurants',
+        'Self-taught cook who learned from family recipes',
+        'Former food blogger who turned passion into profession'
+      ],
+      'teacher': [
+        'Education major who loves helping students learn and grow',
+        'Former industry professional who switched to teaching',
+        'Lifelong learner who enjoys sharing knowledge with others'
+      ]
+    };
+    
+    const jobBackgrounds = backgrounds[job.toLowerCase()] || [
+      `Professional with experience in ${job.toLowerCase()}`,
+      `Dedicated worker in the ${job.toLowerCase()} field`,
+      `Skilled ${job.toLowerCase()} with a passion for their work`
+    ];
+    
+    const personalityTraits = {
+      'friendly': 'warm and approachable',
+      'ambitious': 'goal-oriented and driven',
+      'creative': 'innovative and artistic',
+      'analytical': 'logical and detail-oriented',
+      'outgoing': 'social and energetic',
+      'introverted': 'thoughtful and introspective'
+    };
+    
+    const randomBackground = jobBackgrounds[Math.floor(Math.random() * jobBackgrounds.length)];
+    const personalityDesc = personality.map(trait => personalityTraits[trait] || trait).join(', ');
+    
+    return `${randomBackground}. Known for being ${personalityDesc}.`;
+  }
+
   // === UTILITY METHODS ===
   
   /**
@@ -1095,19 +1916,62 @@ class JobSystem {
    */
   getGlobalFunctions() {
     return {
+      // Core career system
       renderCareerCenter: () => this.renderCareerCenter(),
       getAvailableJobs: () => this.getAvailableJobs(),
       filterJobsByCategory: (category) => this.filterJobsByCategory(category),
+      
+      // Job execution
       startNewJob: (jobId) => this.startNewJob(jobId),
       executeJob: (jobId) => this.executeJob(jobId),
       selectStageOption: (stageNum, optionIndex) => this.selectStageOption(stageNum, optionIndex),
+      
+      // Legacy job functions
+      startJob: (jobTitle) => this.startJob(jobTitle),
+      renderJob: (jobTitle) => this.renderJob(jobTitle),
+      completeJob: (jobTitle, difficulty, skillBonus) => this.completeJob(jobTitle, difficulty, skillBonus),
+      abandonJob: () => this.abandonJob(),
+      
+      // Job utilities
+      getContextualJob: (districtId, locationType) => this.getContextualJob(districtId, locationType),
+      getRandomJob: (location) => this.getRandomJob(location),
+      renderPCJobsSection: () => this.renderPCJobsSection(),
+      
+      // Learning and training
       startLearningActivity: (activityId, category) => this.startLearningActivity(activityId, category),
+      startTraining: (activityId, category) => this.startTraining(activityId, category),
+      simulateTraining: (activity) => this.simulateTraining(activity),
+      showTrainingCategory: (category) => this.showTrainingCategory(category),
+      renderSocialTraining: () => this.renderSocialTraining(),
+      
+      // Education system
+      renderEducationCenter: () => this.renderEducationCenter(),
+      renderEducationCard: (course) => this.renderEducationCard(course),
+      startEducation: (courseId) => this.startEducation(courseId),
+      
+      // Career sections
       showCareerSection: (section) => this.showCareerSection(section),
       showEducationCategory: (category) => this.showEducationCategory(category),
       showQuickLearningType: (type) => this.showQuickLearningType(type),
       showProgressSection: (section) => this.showProgressSection(section),
       renderEducationTraining: () => this.renderEducationTraining(),
-      progressEducationPrograms: () => this.progressEducationPrograms()
+      progressEducationPrograms: () => this.progressEducationPrograms(),
+      
+      // Skills system
+      renderSkills: () => this.renderSkills(),
+      showSkills: () => this.showSkills(),
+      increaseSkill: (skillName) => this.increaseSkill(skillName),
+      decreaseSkill: (skillName) => this.decreaseSkill(skillName),
+      updateSkillUI: (skillName) => this.updateSkillUI(skillName),
+      getSkillRank: (level) => this.getSkillRank(level),
+      
+      // Image generation
+      generateJobImage: (job) => this.generateJobImage(job),
+      generateJobImageBackground: (job) => this.generateJobImageBackground(job),
+      generateNPCBackground: (job, personality) => this.generateNPCBackground(job, personality),
+      
+      // Character creation
+      goToSkillsStep: () => this.goToSkillsStep()
     };
   }
 }

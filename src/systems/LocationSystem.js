@@ -1098,43 +1098,5 @@ if (typeof module !== 'undefined' && module.exports) {
 // Global scope registration
 if (typeof window !== 'undefined') {
   window.LocationSystem = LocationSystem;
-  
-  // Create global instance when dependencies are ready
-  window.initLocationSystem = function(gameStateManager, modalManager, timeSystem) {
-    window.locationSystem = new LocationSystem(gameStateManager, modalManager, timeSystem);
-    window.locationSystem.init();
-    
-    // Register functions globally for backward compatibility
-    window.renderHome = window.locationSystem.renderHome;
-    window.renderLocation = window.locationSystem.renderLocation;
-    window.renderDistrictHub = window.locationSystem.renderDistrictHub;
-    window.renderSubLocation = window.locationSystem.renderSubLocation;
-    window.toggleCityMap = window.locationSystem.toggleCityMap;
-    window.visitLocationFromMap = window.locationSystem.visitLocationFromMap;
-    window.visitLocation = window.locationSystem.visitLocation;
-    window.enterDistrict = window.locationSystem.enterDistrict;
-    window.enterSubLocation = window.locationSystem.enterSubLocation;
-    window.goBackInHistory = window.locationSystem.goBackInHistory;
-    window.returnHome = window.locationSystem.returnHome;
-    window.returnToLocation = function() {
-      if (window.locationSystem.currentLocation) {
-        window.locationSystem.renderLocation(window.locationSystem.currentLocation);
-      } else {
-        window.locationSystem.renderHome();
-      }
-    };
-    
-    // Location utility functions
-    window.getCurrentLocationName = function() {
-      return window.locationSystem.currentLocation || 'Home';
-    };
-    
-    window.addToDistrictHistory = window.locationSystem.addToDistrictHistory.bind(window.locationSystem);
-    window.clearDistrictHistory = window.locationSystem.clearDistrictHistory.bind(window.locationSystem);
-    
-    console.log("LocationSystem functions registered globally");
-    return window.locationSystem;
-  };
-  
   console.log("LocationSystem ready for initialization");
 }

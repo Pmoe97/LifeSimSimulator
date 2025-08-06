@@ -275,9 +275,15 @@ class ModularIntegration {
       'debugIntentDetection', 'enhanceNPCMemorySystem', 'generateSpeechPattern', 'analyzeConversationForMemory',
       'extractPersonalInfo', 'analyzeEmotionalTone', 'extractRelationshipCues', 'updateNPCMemory',
       'buildMemoryContext', 'upgradeNPCsWithEnhancedMemory', 'generatePhysicalDescription',
-      'generateNPCBackground', 'populateSubLocationNPCs', 'renderNPCList', 'migrateNPCs',
+      'generateNPCBackground', 'generateNPCImage', 'generateNPCImageBackground', 'handlePhotoRequest',
+      'shouldNPCSendPhoto', 'generatePhotoContext', 'generateNPCPhoto', 'enhanceNPCMemorySystem',
+      'generateSpeechPattern', 'updateRelationshipFromMessage', 'updateRelationshipStatus',
+      'showRelationshipChange', 'tryGetPhoneNumber', 'generateNPCResponseWithoutLoading',
+      'generatePhoneResponse', 'sendNPCImage', 'sendRandomNPCMessage', 'renderNSFWContent', 'viewNSFWContent', 'renderMessages', 'sendAIMessage', 'showMessages', 'getRandomPlayerMessage', 'getRandomNPCMessage', 'generateNPCs', 'generateBasicNPC', 'updateInterfaceStats', 'renderNPCList', 'startConversation', 'giveGift', 'generateGiftResponse', 'getGiftResponseText', 'populateSubLocationNPCs', 'migrateNPCs',
       'startNPCMigrationSystem', 'generateEnhancedNPC', 'getRandomMood', 'getRandomFears',
       'getRandomTraits', 'generateEnhancedPhysicalDescription', 'checkImageUrl', 'validateGameImages',
+      'enhanceNPCProfile', 'parseCharacterProfile', 'generateRandomName', 'generateBasicPhysicalDescription',
+      'getRandomPersonality', 'getRandomInterests', 'getRandomJob', 'getRandomLocation', 'generateRandomBirthday',
       'updateLocationWithShops', 'showDistrictShops', 'closeShopsOverlay', 'openShop', 'closeShopOverlay',
       'purchaseItem', 'viewItemDetails', 'closeItemDetails', 'viewItemImage', 'closeItemImage',
       'giveGift', 'closeGiftOptions', 'closeGiftResponse', 'showShopTab', 'sellItem', 'sellMultiple',
@@ -388,7 +394,31 @@ class ModularIntegration {
       if (typeof LocationSystem !== 'undefined') {
         window.locationSystem = new LocationSystem(this.gameStateManager, this.modalManager);
         window.locationSystem.init();
-        console.log("LocationSystem initialized");
+        
+        // Register location system global functions
+        window.renderHome = window.locationSystem.renderHome;
+        window.renderLocation = window.locationSystem.renderLocation;
+        window.renderDistrictHub = window.locationSystem.renderDistrictHub;
+        window.renderSubLocation = window.locationSystem.renderSubLocation;
+        window.toggleCityMap = window.locationSystem.toggleCityMap;
+        window.visitLocationFromMap = window.locationSystem.visitLocationFromMap;
+        window.visitLocation = window.locationSystem.visitLocation;
+        window.enterDistrict = window.locationSystem.enterDistrict;
+        window.enterSubLocation = window.locationSystem.enterSubLocation;
+        window.goBackInHistory = window.locationSystem.goBackInHistory;
+        window.returnHome = window.locationSystem.returnHome;
+        window.returnToLocation = function() {
+          if (window.locationSystem.currentLocation) {
+            window.locationSystem.renderLocation(window.locationSystem.currentLocation);
+          } else {
+            window.locationSystem.renderHome();
+          }
+        };
+        window.getCurrentLocationName = function() {
+          return window.locationSystem.currentLocation || 'Home';
+        };
+        
+        console.log("LocationSystem initialized and global functions registered");
       }
 
       // Initialize UIRenderer
@@ -400,16 +430,25 @@ class ModularIntegration {
 
       // Initialize JobSystem
       if (typeof JobSystem !== 'undefined') {
-        window.jobSystem = new JobSystem(this.gameStateManager, this.modalManager);
-        window.jobSystem.init();
-        console.log("JobSystem initialized");
+        window.jobSystem = new JobSystem(this.gameStateManager, window.player, window.uiRenderer);
+        
+        // Register job system global functions
+        const jobSystemFunctions = window.jobSystem.getGlobalFunctions();
+        Object.assign(window, jobSystemFunctions);
+        
+        console.log("JobSystem initialized with", Object.keys(jobSystemFunctions).length, "global functions");
       }
 
       // Initialize NPCSystem
       if (typeof NPCSystem !== 'undefined') {
         window.npcSystem = new NPCSystem(this.gameStateManager, this.modalManager);
         window.npcSystem.init();
-        console.log("NPCSystem initialized");
+        
+        // Register global NPC functions
+        const npcSystemFunctions = window.npcSystem.getGlobalFunctions();
+        Object.assign(window, npcSystemFunctions);
+        
+        console.log("NPCSystem initialized with", Object.keys(npcSystemFunctions).length, "global functions");
       }
 
       // Initialize PhoneSystem
